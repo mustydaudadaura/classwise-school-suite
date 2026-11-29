@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import {
   LayoutDashboard, Users, BookOpen, FileText, Building2, LogOut,
   GraduationCap, UserCog, Menu, X, Award, CalendarCheck, Wallet, Megaphone, ScrollText, MoonStar,
-  UserCheck, Tablet, Activity, LayoutGrid,
+  UserCheck, Tablet, Activity, LayoutGrid, ScanLine, ClipboardList, CalendarDays,
 } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -22,7 +22,7 @@ export const Route = createFileRoute("/_authenticated")({
   component: AuthedLayout,
 });
 
-const PAGE_ACCESS: Record<string, SchoolPermission> = { "/staff-attendance": "staffatt.view", "/kiosk": "staffatt.kiosk", "/students": "students.view", "/admissions": "students.view", "/classes": "academics.view", "/academics": "academics.view", "/islamic": "academics.view", "/promotion": "promotion.edit", "/results": "results.edit", "/attendance": "attendance.view", "/fees": "fees.view", "/announcements": "communication.view", "/report-cards": "results.view", "/report-distribution": "results.view", "/scratch-cards": "settings.edit", "/id-cards": "students.view", "/documents": "students.view", "/users": "users.edit", "/staff": "users.edit", "/settings": "settings.edit" };
+const PAGE_ACCESS: Record<string, SchoolPermission> = { "/staff-attendance": "staffatt.view", "/kiosk": "staffatt.kiosk", "/students": "students.view", "/admissions": "students.view", "/classes": "academics.view", "/academics": "academics.view", "/islamic": "academics.view", "/promotion": "promotion.edit", "/results": "results.edit", "/attendance": "attendance.view", "/attendance-register": "attendance.view", "/attendance-scan": "attendance.edit", "/fees": "fees.view", "/announcements": "communication.view", "/report-cards": "results.view", "/report-distribution": "results.view", "/scratch-cards": "settings.edit", "/id-cards": "students.view", "/documents": "students.view", "/users": "users.edit", "/staff": "users.edit", "/settings": "settings.edit" };
 
 const NAV = [
   { group: "Overview", to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ["super_admin", "school_admin", "teacher", "form_master", "accountant", "student", "parent"] },
@@ -42,6 +42,9 @@ const NAV = [
   { group: "Academic Affairs", to: "/report-distribution", label: "Report PDFs & WhatsApp", icon: Award, roles: ["super_admin", "school_admin", "teacher", "form_master"] },
   { group: "Academic Affairs", to: "/scratch-cards", label: "Result Scratch Cards", icon: Award, roles: ["super_admin", "school_admin"] },
   { group: "Attendance", to: "/attendance", label: "Attendance", icon: CalendarCheck, roles: ["super_admin", "school_admin", "teacher", "form_master"] },
+  { group: "Attendance", to: "/attendance-scan", label: "Scan ID Cards", icon: ScanLine, roles: ["super_admin", "school_admin", "teacher", "form_master"] },
+  { group: "Attendance", to: "/attendance-register", label: "Register Reports", icon: ClipboardList, roles: ["super_admin", "school_admin", "teacher", "form_master"] },
+  { group: "Attendance", to: "/calendar", label: "School Calendar", icon: CalendarDays, roles: ["super_admin", "school_admin", "teacher", "form_master"] },
   { group: "Attendance", to: "/staff-attendance", label: "Staff Attendance Portal", icon: UserCheck, roles: ["super_admin", "school_admin", "teacher", "form_master", "accountant"] },
   { group: "Attendance", to: "/kiosk", label: "Attendance Kiosk", icon: Tablet, roles: ["super_admin", "school_admin"] },
   { group: "Finance & Accounts", to: "/fees", label: "Fees & Finances", icon: Wallet, roles: ["super_admin", "school_admin", "accountant"] },

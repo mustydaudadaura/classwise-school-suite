@@ -5,7 +5,8 @@ export type DepartmentPath =
   | "/students" | "/admissions" | "/promotion" | "/id-cards" | "/documents"
   | "/staff" | "/users" | "/staff-attendance" | "/classes" | "/academics"
   | "/results" | "/term-records" | "/report-cards" | "/report-distribution"
-  | "/scratch-cards" | "/fees" | "/attendance" | "/kiosk" | "/announcements" | "/islamic";
+  | "/scratch-cards" | "/fees" | "/attendance" | "/kiosk" | "/announcements" | "/islamic"
+  | "/calendar" | "/attendance-register" | "/attendance-scan";
 
 export type StaffRole = "super_admin" | "school_admin" | "teacher" | "accountant";
 
@@ -94,10 +95,13 @@ export const DEPARTMENTS: Department[] = [
     color: "var(--dept-teal)", roles: ACADEMIC, stats: ["attendanceToday", "boys", "girls"],
     links: [
       { label: "Student Attendance", description: "Mark the daily class register", to: "/attendance", permission: "attendance.view", roles: ACADEMIC },
+      { label: "Scan ID Cards", description: "Mark pupils present from their ID card QR", to: "/attendance-scan", permission: "attendance.edit", roles: ACADEMIC },
+      { label: "Attendance Register Reports", description: "Weekly, monthly and termly registers, boys and girls", to: "/attendance-register", permission: "attendance.view", roles: ACADEMIC },
+      { label: "School Calendar", description: "Term dates, holidays and closures", to: "/calendar", roles: ACADEMIC },
       { label: "Staff Attendance (separate)", description: "Staff clock-in kept apart from pupils", to: "/staff-attendance", permission: "staffatt.view", roles: ALL_STAFF },
       { label: "Attendance Kiosk", description: "Staff PIN kiosk", to: "/kiosk", permission: "staffatt.kiosk", roles: ADMIN },
     ],
-    planned: [{ label: "Weekly, monthly and termly register reports (boys/girls)", phase: 3 }, { label: "School calendar, QR ID cards and QR scanning", phase: 3 }],
+    planned: [],
   },
   {
     slug: "submissions", title: "Submissions & School Records", short: "Submissions & School Records",

@@ -2047,6 +2047,59 @@ export type Database = {
           },
         ]
       }
+      school_calendar_events: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          end_date: string
+          id: string
+          kind: string
+          notes: string | null
+          school_id: string
+          session: string | null
+          start_date: string
+          term: Database["public"]["Enums"]["term_name"] | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          end_date: string
+          id?: string
+          kind: string
+          notes?: string | null
+          school_id: string
+          session?: string | null
+          start_date: string
+          term?: Database["public"]["Enums"]["term_name"] | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          end_date?: string
+          id?: string
+          kind?: string
+          notes?: string | null
+          school_id?: string
+          session?: string | null
+          start_date?: string
+          term?: Database["public"]["Enums"]["term_name"] | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_calendar_events_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       school_certificates: {
         Row: {
           created_at: string
@@ -3776,6 +3829,10 @@ export type Database = {
           _reason?: string
           _table: string
         }
+        Returns: Json
+      }
+      scan_student_attendance: {
+        Args: { _code: string; _date: string }
         Returns: Json
       }
       school_module_enabled: {

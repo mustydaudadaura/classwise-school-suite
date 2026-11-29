@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { CALENDAR_KIND_LABELS, type CalendarKind } from "@/lib/attendance-register";
 import { useEffect, useState } from "react";
 import { ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 import { Users, UserCheck, CalendarCheck, FileText, ArrowRight, LayoutGrid, CalendarDays, CheckCircle2 } from "lucide-react";
@@ -199,12 +200,12 @@ export function DepartmentHub() {
                   return (
                     <li key={e.id} className="flex items-center gap-3 px-4 py-2.5">
                       <div className="w-12 shrink-0 rounded-md bg-secondary py-1 text-center"><p className="text-lg font-bold leading-none text-primary">{d.getDate()}</p><p className="text-[10px] uppercase text-muted-foreground">{d.toLocaleDateString("en-NG", { month: "short" })}</p></div>
-                      <div className="min-w-0"><p className="truncate text-sm font-medium">{e.title}</p><p className="text-xs capitalize text-muted-foreground">{e.kind.replace("_", " ")}{e.end !== e.start ? ` · until ${fmtDate(e.end)}` : ""}</p></div>
+                      <div className="min-w-0"><p className="truncate text-sm font-medium">{e.title}</p><p className="text-xs text-muted-foreground">{CALENDAR_KIND_LABELS[e.kind as CalendarKind] ?? e.kind}{e.end !== e.start ? ` · until ${fmtDate(e.end)}` : ""}</p></div>
                     </li>
                   );
                 })}
               </ul>
-            ) : <p className="px-4 py-8 text-center text-sm text-muted-foreground">No upcoming holidays recorded. The full school calendar comes in Phase 3.</p>}
+            ) : <p className="px-4 py-8 text-center text-sm text-muted-foreground">No upcoming holidays or events in the school calendar.</p>}
           </CardContent>
         </Card>
       </div>

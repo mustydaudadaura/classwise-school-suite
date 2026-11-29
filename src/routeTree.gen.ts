@@ -21,6 +21,9 @@ import { Route as AuthenticatedAcademicsRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAdmissionsRouteImport } from './routes/_authenticated/admissions'
 import { Route as AuthenticatedAnnouncementsRouteImport } from './routes/_authenticated/announcements'
 import { Route as AuthenticatedAttendanceRouteImport } from './routes/_authenticated/attendance'
+import { Route as AuthenticatedAttendanceRegisterRouteImport } from './routes/_authenticated/attendance-register'
+import { Route as AuthenticatedAttendanceScanRouteImport } from './routes/_authenticated/attendance-scan'
+import { Route as AuthenticatedCalendarRouteImport } from './routes/_authenticated/calendar'
 import { Route as AuthenticatedClassesRouteImport } from './routes/_authenticated/classes'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedDiagnosticsRouteImport } from './routes/_authenticated/diagnostics'
@@ -121,6 +124,23 @@ const AuthenticatedAnnouncementsRoute =
 const AuthenticatedAttendanceRoute = AuthenticatedAttendanceRouteImport.update({
   id: '/attendance',
   path: '/attendance',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedAttendanceRegisterRoute =
+  AuthenticatedAttendanceRegisterRouteImport.update({
+    id: '/attendance-register',
+    path: '/attendance-register',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedAttendanceScanRoute =
+  AuthenticatedAttendanceScanRouteImport.update({
+    id: '/attendance-scan',
+    path: '/attendance-scan',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedCalendarRoute = AuthenticatedCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedClassesRoute = AuthenticatedClassesRouteImport.update({
@@ -354,6 +374,9 @@ export interface FileRoutesByFullPath {
   '/admissions': typeof AuthenticatedAdmissionsRoute
   '/announcements': typeof AuthenticatedAnnouncementsRoute
   '/attendance': typeof AuthenticatedAttendanceRoute
+  '/attendance-register': typeof AuthenticatedAttendanceRegisterRoute
+  '/attendance-scan': typeof AuthenticatedAttendanceScanRoute
+  '/calendar': typeof AuthenticatedCalendarRoute
   '/classes': typeof AuthenticatedClassesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/diagnostics': typeof AuthenticatedDiagnosticsRoute
@@ -407,6 +430,9 @@ export interface FileRoutesByTo {
   '/admissions': typeof AuthenticatedAdmissionsRoute
   '/announcements': typeof AuthenticatedAnnouncementsRoute
   '/attendance': typeof AuthenticatedAttendanceRoute
+  '/attendance-register': typeof AuthenticatedAttendanceRegisterRoute
+  '/attendance-scan': typeof AuthenticatedAttendanceScanRoute
+  '/calendar': typeof AuthenticatedCalendarRoute
   '/classes': typeof AuthenticatedClassesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/diagnostics': typeof AuthenticatedDiagnosticsRoute
@@ -463,6 +489,9 @@ export interface FileRoutesById {
   '/_authenticated/admissions': typeof AuthenticatedAdmissionsRoute
   '/_authenticated/announcements': typeof AuthenticatedAnnouncementsRoute
   '/_authenticated/attendance': typeof AuthenticatedAttendanceRoute
+  '/_authenticated/attendance-register': typeof AuthenticatedAttendanceRegisterRoute
+  '/_authenticated/attendance-scan': typeof AuthenticatedAttendanceScanRoute
+  '/_authenticated/calendar': typeof AuthenticatedCalendarRoute
   '/_authenticated/classes': typeof AuthenticatedClassesRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/diagnostics': typeof AuthenticatedDiagnosticsRoute
@@ -519,6 +548,9 @@ export interface FileRouteTypes {
     | '/admissions'
     | '/announcements'
     | '/attendance'
+    | '/attendance-register'
+    | '/attendance-scan'
+    | '/calendar'
     | '/classes'
     | '/dashboard'
     | '/diagnostics'
@@ -572,6 +604,9 @@ export interface FileRouteTypes {
     | '/admissions'
     | '/announcements'
     | '/attendance'
+    | '/attendance-register'
+    | '/attendance-scan'
+    | '/calendar'
     | '/classes'
     | '/dashboard'
     | '/diagnostics'
@@ -627,6 +662,9 @@ export interface FileRouteTypes {
     | '/_authenticated/admissions'
     | '/_authenticated/announcements'
     | '/_authenticated/attendance'
+    | '/_authenticated/attendance-register'
+    | '/_authenticated/attendance-scan'
+    | '/_authenticated/calendar'
     | '/_authenticated/classes'
     | '/_authenticated/dashboard'
     | '/_authenticated/diagnostics'
@@ -773,6 +811,27 @@ declare module '@tanstack/react-router' {
       path: '/attendance'
       fullPath: '/attendance'
       preLoaderRoute: typeof AuthenticatedAttendanceRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/attendance-register': {
+      id: '/_authenticated/attendance-register'
+      path: '/attendance-register'
+      fullPath: '/attendance-register'
+      preLoaderRoute: typeof AuthenticatedAttendanceRegisterRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/attendance-scan': {
+      id: '/_authenticated/attendance-scan'
+      path: '/attendance-scan'
+      fullPath: '/attendance-scan'
+      preLoaderRoute: typeof AuthenticatedAttendanceScanRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/calendar': {
+      id: '/_authenticated/calendar'
+      path: '/calendar'
+      fullPath: '/calendar'
+      preLoaderRoute: typeof AuthenticatedCalendarRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/classes': {
@@ -1070,6 +1129,9 @@ interface AuthenticatedRouteChildren {
   AuthenticatedAdmissionsRoute: typeof AuthenticatedAdmissionsRoute
   AuthenticatedAnnouncementsRoute: typeof AuthenticatedAnnouncementsRoute
   AuthenticatedAttendanceRoute: typeof AuthenticatedAttendanceRoute
+  AuthenticatedAttendanceRegisterRoute: typeof AuthenticatedAttendanceRegisterRoute
+  AuthenticatedAttendanceScanRoute: typeof AuthenticatedAttendanceScanRoute
+  AuthenticatedCalendarRoute: typeof AuthenticatedCalendarRoute
   AuthenticatedClassesRoute: typeof AuthenticatedClassesRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedDiagnosticsRoute: typeof AuthenticatedDiagnosticsRoute
@@ -1102,6 +1164,9 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAdmissionsRoute: AuthenticatedAdmissionsRoute,
   AuthenticatedAnnouncementsRoute: AuthenticatedAnnouncementsRoute,
   AuthenticatedAttendanceRoute: AuthenticatedAttendanceRoute,
+  AuthenticatedAttendanceRegisterRoute: AuthenticatedAttendanceRegisterRoute,
+  AuthenticatedAttendanceScanRoute: AuthenticatedAttendanceScanRoute,
+  AuthenticatedCalendarRoute: AuthenticatedCalendarRoute,
   AuthenticatedClassesRoute: AuthenticatedClassesRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedDiagnosticsRoute: AuthenticatedDiagnosticsRoute,

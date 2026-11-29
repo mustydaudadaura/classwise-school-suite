@@ -183,10 +183,17 @@ function useCodes(schoolId: string, kind: "student" | "staff") {
     await qc.invalidateQueries({ queryKey: ["id-codes", schoolId, kind] });
     return new Map((data ?? []).map((r) => [r.holder_id, r.code]));
   }
-  return { codes: q.data, ensure };
+  /** Gives the holder a new random code; the old card's QR stops working. */
+  async function replace(holderId: string) {
+    const { data, error } = await supabase.from("id_cards").update({ code: newCardCode(), revoked: false, issued_at: new Date().toISOString() }).eq("school_id", schoolId).eq("kind", kind).eq("holder_id", holderId).select("holder_id");
+    if (error) throw new Error(error.message);
+    await qc.invalidateQueries({ queryKey: ["id-codes", schoolId, kind] });
+    return (data ?? []).length > 0;
+  }
+  return { codes: q.data, ensure, replace };
 }
 
-function HolderPicker({ holders, picked, setPicked }: { holders: Holder[]; picked: Set<string>; setPicked: (s: Set<string>) => void }) {
+function HolderPicker({ holders, picked, setPicked, onReplace }: { holders: Holder[]; picked: Set<string>; setPicked: (s: Set<string>) => void; onReplace?: (h: Holder) => void }) {
   return (
     <div className="max-h-96 divide-y overflow-y-auto rounded border">
       <label className="flex items-center gap-3 bg-muted/40 px-3 py-2 text-xs font-medium"><Checkbox checked={holders.length > 0 && holders.every((h) => picked.has(h.id))} onCheckedChange={(v) => setPicked(v ? new Set(holders.map((h) => h.id)) : new Set())} />Select all ({holders.length})</label>
@@ -196,6 +203,7 @@ function HolderPicker({ holders, picked, setPicked }: { holders: Holder[]; picke
           <span className="flex-1">{h.name} <span className="text-muted-foreground">· {h.number || "no number"}</span></span>
           <span className="text-xs text-muted-foreground">{h.detail}</span>
           {!h.photo && <span className="text-xs text-amber-700 dark:text-amber-400">no photo</span>}
+          {onReplace && <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={(e) => { e.preventDefault(); onReplace(h); }}>Replace QR</Button>}
         </label>
       ))}
     </div>
@@ -215,7 +223,7 @@ function StudentCards({ school, design }: { school: School; design: IdDesign }) 
   const [classId, setClassId] = useState("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [progress, setProgress] = useState<string | null>(null);
-  const { ensure } = useCodes(school.id, "student");
+  const { ensure, replace, codes } = useCodes(school.id, "student");
   const classesQ = useQuery({
     queryKey: ["idcard-classes", school.id],
     queryFn: async () => (await supabase.from("classes").select("id, name, arm").eq("school_id", school.id).eq("active", true).order("name")).data ?? [],
@@ -252,7 +260,13 @@ function StudentCards({ school, design }: { school: School; design: IdDesign }) 
           }}><Download className="mr-2 h-4 w-4" />{progress ?? `Download ${chosen.length} card(s) PDF`}</Button>
         </div>
         {studentsQ.error && <p className="text-sm text-destructive">{(studentsQ.error as Error).message}</p>}
-        {classId && <HolderPicker holders={holders} picked={picked} setPicked={setPicked} />}
+        {classId && <p className="text-xs text-muted-foreground">The QR code on each student card also marks attendance when scanned. If a card is lost, press <strong>Replace QR</strong>: the old card stops working and you print a new one.</p>}
+        {classId && <HolderPicker holders={holders} picked={picked} setPicked={setPicked} onReplace={async (h) => {
+          if (!codes?.has(h.id)) return toast.info(`${h.name} has no card yet; download a card first.`);
+          if (!window.confirm(`Replace ${h.name}'s QR code? Their current card will stop working and must be reprinted.`)) return;
+          try { (await replace(h.id)) ? toast.success(`New QR code made for ${h.name}. Print a new card.`) : toast.error("The QR code was not replaced"); }
+          catch (e) { toast.error(e instanceof Error ? e.message : "Could not replace the QR code"); }
+        }} />}
       </CardContent>
     </Card>
   );

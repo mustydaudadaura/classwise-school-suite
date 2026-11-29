@@ -50,7 +50,7 @@ export function useDepartmentHub(schoolId: string | null | undefined, canSeeStaf
         supabase.from("scheme_items").select("id, topic, class_label, status, created_at").eq("school_id", sid).neq("status", "draft").order("created_at", { ascending: false }).limit(5),
         supabase.from("lesson_notes").select("id", { count: "exact", head: true }).eq("school_id", sid).eq("status", "submitted"),
         supabase.from("scheme_items").select("id", { count: "exact", head: true }).eq("school_id", sid).eq("status", "submitted"),
-        supabase.from("staff_holidays").select("id, title, kind, start_date, end_date").eq("school_id", sid).gte("end_date", today).order("start_date").limit(4),
+        supabase.from("school_calendar_events").select("id, title, kind, start_date, end_date").eq("school_id", sid).neq("kind", "term").gte("end_date", today).order("start_date").limit(4),
       ]);
       for (const r of [school, staff, notes, schemes, notesPending, schemesPending, events]) if (r.error) throw r.error;
 

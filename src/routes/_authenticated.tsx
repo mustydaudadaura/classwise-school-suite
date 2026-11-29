@@ -7,8 +7,10 @@ import { Button } from "@/components/ui/button";
 import {
   LayoutDashboard, Users, BookOpen, FileText, Building2, LogOut,
   GraduationCap, UserCog, Menu, X, Award, CalendarCheck, Wallet, Megaphone, ScrollText, MoonStar,
-  UserCheck, Tablet, Activity, LayoutGrid, ScanLine, ClipboardList, CalendarDays, NotebookPen,
+  UserCheck, Tablet, Activity, LayoutGrid, ScanLine, ClipboardList, CalendarDays, NotebookPen, ChevronRight,
 } from "lucide-react";
+import { canOpenLink, visibleDepartments } from "@/lib/departments";
+import { DEPARTMENT_ICONS } from "@/components/DepartmentIcon";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSchoolAccess } from "@/hooks/useSchoolAccess";
@@ -71,6 +73,8 @@ function AuthedLayout() {
   const { location } = useRouterState();
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  // Which menu folder is open; undefined follows the page being viewed.
+  const [folder, setFolder] = useState<string | null | undefined>(undefined);
 
 
   useEffect(() => {
@@ -118,6 +122,29 @@ function AuthedLayout() {
     if (!roleAllowed) return false;
     return permission ? access.can(permission) : true;
   });
+  // The menu is one folder per department (the same list as the dashboard tiles), each holding its pages.
+  type FolderItem = { label: string; to: (typeof NAV)[number]["to"]; search?: { tab: "reports" } };
+  const isAt = (to: string, tab?: string) =>
+    (location.pathname === to || location.pathname.startsWith(`${to}/`)) && ((location.search as { tab?: string }).tab === "reports") === (tab === "reports");
+  const deptAccess = { roles, can: access.can, granted: access.granted };
+  const folders: { slug: string; title: string; icon: typeof Menu; overview: boolean; items: FolderItem[] }[] = visibleDepartments(deptAccess).map((d) => ({
+    slug: d.slug, title: d.short, icon: DEPARTMENT_ICONS[d.slug] ?? FileText, overview: true,
+    items: d.links.filter((l) => canOpenLink(l, deptAccess)).map((l) => ({ label: l.label, to: l.to })),
+  }));
+  const setupNav = visibleNav.filter((n) => n.group === "School Setup");
+  if (setupNav.length) folders.push({ slug: "school-setup", title: "School Setup", icon: Settings2, overview: false, items: setupNav.map((n) => ({ label: n.label, to: n.to, ...("search" in n ? { search: n.search } : {}) })) });
+  const topNav = visibleNav.filter((n) => (n.group === "Overview" && n.to !== "/departments") || (n.to === "/report-cards" && folders.length === 0));
+  const currentFolder = folders.find((f) => location.pathname === `/departments/${f.slug}`)?.slug ?? folders.find((f) => f.items.some((it) => isAt(it.to, it.search?.tab)))?.slug ?? null;
+  const openFolder = folder === undefined ? currentFolder : folder;
+  const itemClass = (active: boolean) => cn(
+    "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition",
+    active ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground" : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
+  );
+  const subClass = (active: boolean) => cn(
+    "block rounded-md px-3 py-1.5 text-[0.82rem] leading-snug transition",
+    active ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground" : "text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
+  );
+
   const matchedPageAccessKey = Object.keys(PAGE_ACCESS).find(
     (path) => location.pathname === path || location.pathname.startsWith(`${path}/`)
   );
@@ -158,28 +185,45 @@ function AuthedLayout() {
           </Link>
           <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Close menu" onClick={() => setOpen(false)}><X className="h-5 w-5" /></Button>
         </div>
-        <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          {visibleNav.map((n, i) => {
-            const heading = i === 0 || visibleNav[i - 1]!.group !== n.group ? n.group : null;
-            const active = location.pathname.startsWith(n.to) && ("search" in n ? (location.search as { tab?: string }).tab === "reports" : (location.search as { tab?: string }).tab !== "reports");
+        <nav className="flex-1 space-y-0.5 overflow-y-auto p-3" aria-label="Main menu">
+          {topNav.map((n) => {
             const Icon = n.icon;
             return (
-              <div key={n.label}>
-              {heading && heading !== "Overview" && <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-sidebar-foreground/50">{heading}</p>}
-              <Link
-                to={n.to}
-                search={"search" in n ? n.search : undefined}
-                onClick={() => setOpen(false)}
-                className={cn(
-                  "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition",
-                  active
-                    ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
-                    : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
-                )}
-              >
-                <Icon className="h-4 w-4" />
-                {n.label}
+              <Link key={n.label} to={n.to} onClick={() => setOpen(false)} className={itemClass(isAt(n.to))}>
+                <Icon className="h-4 w-4 shrink-0" />
+                <span className="truncate">{n.label}</span>
               </Link>
+            );
+          })}
+          {folders.map((f) => {
+            const expanded = openFolder === f.slug;
+            const Icon = f.icon;
+            return (
+              <div key={f.slug}>
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  onClick={() => setFolder(expanded ? null : f.slug)}
+                  className={cn(itemClass(false), "w-full text-left", expanded && "bg-sidebar-accent/40 text-sidebar-foreground")}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span className="min-w-0 flex-1 truncate">{f.title}</span>
+                  <ChevronRight className={cn("h-3.5 w-3.5 shrink-0 transition-transform", expanded && "rotate-90")} />
+                </button>
+                {expanded && (
+                  <div className="mb-1 ml-5 space-y-0.5 border-l border-sidebar-border pl-2">
+                    {f.overview && (
+                      <Link to="/departments/$dept" params={{ dept: f.slug }} onClick={() => setOpen(false)} className={subClass(location.pathname === `/departments/${f.slug}`)}>
+                        Overview
+                      </Link>
+                    )}
+                    {f.items.map((it) => (
+                      <Link key={it.label} to={it.to} search={it.search} onClick={() => setOpen(false)} className={subClass(isAt(it.to, it.search?.tab))}>
+                        {it.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </div>
             );
           })}

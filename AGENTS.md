@@ -32,7 +32,6 @@
 - Form masters admit students into their own class through a checked database function; those students stay inactive until a school admin activates them, so admin approval cannot be bypassed.
 - Registration controls use school-scoped permission checks; only school administrators register classes, subjects and general admissions, while form masters admit into their own class through the checked RPC as inactive rows awaiting admin activation. Preserve the assigned-class form-master path and verify saved approval state.
 - Registration editing/rejection uses a field-allowlisted invoker RPC with school-administrator checks and preserved activation state; rejection reasons remain on inactive records. Staff profile and custom-role editors use school-scoped RLS updates without changing login identities or school affiliation, so editing cannot grant cross-school access.
-- Passport AI runs only in staff-checked /api/passport-enhance.
 - Class positions come only from the shared position-ranking module (school-chosen method stored in the report template); report PDFs are made in the browser from the same report renderer, and WhatsApp delivery status rows are bound to the report card's own student so a result never reaches another parent.
 - Scratch-card PINs are stored only as school-bound hashes and redeemed through one atomic service-only database function; each card copies price/views/expiry at creation so rule changes never alter sold cards.
 - ID cards carry a random code; public QR check shows only printed details.
@@ -48,5 +47,5 @@
 - Department tiles come from src/lib/departments.ts; each opens a real page.
 - Standard roles are custom-role presets; menus honour only DB-confirmed grants.
 
-- Register maths/opening days only in src/lib/attendance-register.ts; report cards take days present/opened from typed term records first, else the daily register for the calendar term (reportAttendance), never 0 for unmarked pupils; QR scans use RPC scan_student_attendance and never overwrite marks.
+- Register maths/opening days only in src/lib/attendance-register.ts; report attendance: typed term records, else register (reportAttendance); QR scans use RPC scan_student_attendance and never overwrite marks.
 - Weekly Record of Work rules: src/lib/weekly-record.ts; DB triggers freeze submitted weeks and gate review on academics.edit.

@@ -9,7 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { pagesToPdf, downloadBlob } from "@/lib/report-pdf";
 import { DEFAULT_STAFF_DESIGN, DEFAULT_STUDENT_DESIGN, chunk, mirrorRows, newCardCode, parentPhoneFor, perSheet, resolveDesign, type IdDesign } from "@/lib/id-cards";
 import { coloursFromLogo, verticalBarcode } from "@/lib/id-card-images";
-import { IdCardBack, IdCardFront, cardSize, type IdHolder, type IdLabels, type IdSchool } from "@/components/IdCardFace";
+import { ID_CARD_FONT_HREF, IdCardBack, IdCardFront, cardSize, type IdHolder, type IdLabels, type IdSchool } from "@/components/IdCardFace";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,7 @@ export const Route = createFileRoute("/_authenticated/id-cards")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "stylesheet", href: ID_CARD_FONT_HREF }],
   }),
   component: IdCardsPage,
 });
@@ -213,6 +214,8 @@ async function printCards(school: School, design: IdDesign, holders: Holder[], c
     const code = codes.get(h.id) ?? "";
     return { h, qr: await QRCode.toDataURL(`${window.location.origin}/verify-id/${code}`, { width: 180, margin: 1 }), barcode: await verticalBarcode(code) };
   }));
+  // The PDF is drawn from the page, so the card typeface must be loaded first.
+  await Promise.all(["400 12px Amiri", "700 12px Amiri", "italic 400 12px Amiri"].map((f) => document.fonts.load(f))).catch(() => undefined);
   const vertical = design.layout === "vertical";
   const size = cardSize(design.layout);
   // Fronts sheet, then its backs sheet (mirrored), so the PDF can be printed on both sides.

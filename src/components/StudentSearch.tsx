@@ -75,10 +75,10 @@ export function StudentSearchTrigger({
       )}
       aria-label="Search students by name or admission number"
     >
-      <div className="flex items-center gap-2">
-        <Search className="h-4 w-4 text-muted-foreground/80 transition-colors group-hover:text-foreground" />
-        <span className="hidden sm:inline">Search students by name or ID…</span>
-        <span className="inline sm:hidden">Search students…</span>
+      <div className="flex min-w-0 items-center gap-2">
+        <Search className="h-4 w-4 shrink-0 text-muted-foreground/80 transition-colors group-hover:text-foreground" />
+        <span className="hidden truncate sm:inline">Search students by name or ID…</span>
+        <span className="inline truncate sm:hidden">Search…</span>
       </div>
       <kbd className="hidden sm:inline-flex h-5 select-none items-center gap-1 rounded border border-border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
         <Command className="h-3 w-3" />K

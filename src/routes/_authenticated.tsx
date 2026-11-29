@@ -201,13 +201,13 @@ function AuthedLayout() {
       {/* Main */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-border bg-card px-4 lg:px-6">
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu" onClick={() => setOpen(true)}>
+          <div className="flex min-w-0 shrink items-center gap-2">
+            <Button variant="ghost" size="icon" className="shrink-0 lg:hidden" aria-label="Open menu" onClick={() => setOpen(true)}>
               <Menu className="h-5 w-5" />
             </Button>
             {canSwitchSchools && schools.data && schools.data.length > 0 ? (
               <Select value={access.schoolId ?? undefined} onValueChange={selectSchool}>
-                <SelectTrigger className="w-48 sm:w-60 max-w-[50vw]" aria-label="Active school">
+                <SelectTrigger className="w-40 min-w-0 max-w-[42vw] sm:w-60" aria-label="Active school">
                   <SelectValue placeholder="Select a school" />
                 </SelectTrigger>
                 <SelectContent>
@@ -228,7 +228,7 @@ function AuthedLayout() {
             )}
           </div>
 
-          <div className="flex-1 max-w-md mx-2">
+          <div className="mx-1 min-w-0 max-w-md flex-1 sm:mx-2">
             <StudentSearchTrigger onOpen={() => setSearchOpen(true)} />
           </div>
 

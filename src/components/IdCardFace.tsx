@@ -5,9 +5,8 @@ export type IdHolder = { id: string; name: string; number: string; detail: strin
 export type IdSchool = { id: string; name: string; logo_url: string | null; address: string | null; current_session: string | null; phone: string | null; motto: string | null; principal_signature_url: string | null };
 export type IdLabels = { number: string; detail: string; extra: string; phone?: string };
 
-/** Amiri typeface for every card; the page that shows cards loads it from ID_CARD_FONT_HREF. */
+/** Amiri typeface for every card (loaded app-wide in the root layout). */
 export const ID_CARD_FONT = "'Amiri', 'Noto Naskh Arabic', Georgia, serif";
-export const ID_CARD_FONT_HREF = "https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&display=swap";
 
 /** Card size in CSS pixels (CR80 proportions). */
 export function cardSize(layout: IdDesign["layout"]) {

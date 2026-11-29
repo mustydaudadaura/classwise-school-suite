@@ -9,7 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { pagesToPdf, downloadBlob } from "@/lib/report-pdf";
 import { DEFAULT_STAFF_DESIGN, DEFAULT_STUDENT_DESIGN, chunk, mirrorRows, newCardCode, parentPhoneFor, perSheet, resolveDesign, type IdDesign } from "@/lib/id-cards";
 import { coloursFromLogo, verticalBarcode } from "@/lib/id-card-images";
-import { ID_CARD_FONT_HREF, IdCardBack, IdCardFront, cardSize, type IdHolder, type IdLabels, type IdSchool } from "@/components/IdCardFace";
+import { IdCardBack, IdCardFront, cardSize, type IdHolder, type IdLabels, type IdSchool } from "@/components/IdCardFace";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -28,7 +28,6 @@ export const Route = createFileRoute("/_authenticated/id-cards")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
-    links: [{ rel: "stylesheet", href: ID_CARD_FONT_HREF }],
   }),
   component: IdCardsPage,
 });

@@ -75,7 +75,7 @@
 [data-theme="default"],
 [data-theme="royal"] {
   --radius: 0.625rem;
-  --font-sans: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Amiri", "Noto Naskh Arabic", Georgia, serif;
   /* Alegacy Technologies brand: navy & electric blue */
   --background: oklch(0.985 0.006 250);
   --foreground: oklch(0.2 0.06 262);
@@ -288,6 +288,11 @@
 @layer base {
   * {
     border-color: var(--color-border);
+  }
+
+  /* Owner's choice: Amiri everywhere with larger text; rem-based sizes scale from here. */
+  html {
+    font-size: 112.5%;
   }
 
   body {

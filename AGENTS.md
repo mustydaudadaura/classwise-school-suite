@@ -40,7 +40,7 @@
 
 - Staff Register is school-admin-only; optional logins reuse the checked staff-account function.
 
-- List pages with detail routes: `name.index.tsx`.
+- List pages with details: `name.index.tsx`.
 - Report lists, parent portal and verification show only real rows.
 
 - Score limits/missing-score checks use the shared score-limits helper; zero-fill never overwrites saved scores.

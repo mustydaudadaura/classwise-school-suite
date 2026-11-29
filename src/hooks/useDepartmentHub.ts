@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { classDisplayName } from "@/lib/class-label";
 import { supabase } from "@/integrations/supabase/client";
 import { SCHOOL_TZ } from "@/lib/staff-attendance";
 import { summarizeAttendance, type AttendanceSummary } from "@/lib/departments";
@@ -39,7 +40,7 @@ export function useDepartmentHub(schoolId: string | null | undefined, canSeeStaf
     queryFn: async (): Promise<DepartmentHubData> => {
       const sid = schoolId!;
       const today = schoolToday();
-      const [school, students, attendance, staff, notes, schemes, notesPending, schemesPending, events] = await Promise.all([
+      const [school, students, attendance, staff, notes, schemes, notesPending, schemesPending, events, weekly, weeklyPending] = await Promise.all([
         supabase.from("schools").select("name, motto, logo_url, current_session, current_term").eq("id", sid).maybeSingle(),
         fetchAll<{ id: string; gender: string | null }>((f, t) => supabase.from("students").select("id, gender").eq("school_id", sid).eq("active", true).range(f, t)),
         fetchAll<{ student_id: string; status: string }>((f, t) => supabase.from("attendance").select("student_id, status").eq("school_id", sid).eq("date", today).range(f, t)),
@@ -51,12 +52,15 @@ export function useDepartmentHub(schoolId: string | null | undefined, canSeeStaf
         supabase.from("lesson_notes").select("id", { count: "exact", head: true }).eq("school_id", sid).eq("status", "submitted"),
         supabase.from("scheme_items").select("id", { count: "exact", head: true }).eq("school_id", sid).eq("status", "submitted"),
         supabase.from("school_calendar_events").select("id, title, kind, start_date, end_date").eq("school_id", sid).neq("kind", "term").gte("end_date", today).order("start_date").limit(4),
+        supabase.from("weekly_work_records").select("id, week, status, submitted_at, classes(name, arm)").eq("school_id", sid).neq("status", "draft").order("updated_at", { ascending: false }).limit(5),
+        supabase.from("weekly_work_records").select("id", { count: "exact", head: true }).eq("school_id", sid).in("status", ["submitted", "resubmitted"]),
       ]);
       for (const r of [school, staff, notes, schemes, notesPending, schemesPending, events]) if (r.error) throw r.error;
 
       const gender = new Map(students.map((s) => [s.id, s.gender]));
       const recent: HubSubmission[] = [
         ...(notes.data ?? []).map((n) => ({ id: `n-${n.id}`, title: `Lesson note: ${n.topic}`, kind: "Academic", status: n.status, date: n.updated_at ?? n.created_at })),
+        ...(weekly.data ?? []).map((w) => ({ id: `w-${w.id}`, title: `Weekly record of work: ${classDisplayName(w.classes)} week ${w.week}`, kind: "Academic", status: w.status, date: w.submitted_at ?? "" })),
         ...(schemes.data ?? []).map((s) => ({ id: `s-${s.id}`, title: `Scheme of work: ${s.topic}${s.class_label ? ` (${s.class_label})` : ""}`, kind: "Academic", status: s.status, date: s.created_at })),
       ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
 
@@ -67,7 +71,7 @@ export function useDepartmentHub(schoolId: string | null | undefined, canSeeStaf
         girls: students.filter((s) => s.gender === "female").length,
         staff: canSeeStaff ? staff.count ?? 0 : null,
         attendance: summarizeAttendance(attendance, (id) => gender.get(id)),
-        pendingSubmissions: (notesPending.count ?? 0) + (schemesPending.count ?? 0),
+        pendingSubmissions: (notesPending.count ?? 0) + (schemesPending.count ?? 0) + (weeklyPending.count ?? 0),
         recentSubmissions: recent,
         events: (events.data ?? []).map((e) => ({ id: e.id, title: e.title, kind: e.kind, start: e.start_date, end: e.end_date })),
         today,

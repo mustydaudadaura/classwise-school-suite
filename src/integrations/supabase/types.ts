@@ -3688,6 +3688,184 @@ export type Database = {
           },
         ]
       }
+      weekly_work_entries: {
+        Row: {
+          id: string
+          progress: string | null
+          record_id: string
+          remarks: string | null
+          school_id: string
+          subject_id: string
+          updated_at: string
+          updated_by: string | null
+          work: string
+        }
+        Insert: {
+          id?: string
+          progress?: string | null
+          record_id: string
+          remarks?: string | null
+          school_id: string
+          subject_id: string
+          updated_at?: string
+          updated_by?: string | null
+          work?: string
+        }
+        Update: {
+          id?: string
+          progress?: string | null
+          record_id?: string
+          remarks?: string | null
+          school_id?: string
+          subject_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          work?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "weekly_work_entries_record_id_fkey"
+            columns: ["record_id"]
+            isOneToOne: false
+            referencedRelation: "weekly_work_records"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "weekly_work_entries_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "weekly_work_entries_subject_id_fkey"
+            columns: ["subject_id"]
+            isOneToOne: false
+            referencedRelation: "subjects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      weekly_work_history: {
+        Row: {
+          action: string
+          actor: string
+          comment: string | null
+          created_at: string
+          id: string
+          record_id: string
+          school_id: string
+        }
+        Insert: {
+          action: string
+          actor?: string
+          comment?: string | null
+          created_at?: string
+          id?: string
+          record_id: string
+          school_id: string
+        }
+        Update: {
+          action?: string
+          actor?: string
+          comment?: string | null
+          created_at?: string
+          id?: string
+          record_id?: string
+          school_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "weekly_work_history_record_id_fkey"
+            columns: ["record_id"]
+            isOneToOne: false
+            referencedRelation: "weekly_work_records"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "weekly_work_history_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      weekly_work_records: {
+        Row: {
+          class_id: string
+          created_at: string
+          created_by: string
+          id: string
+          review_comment: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          school_id: string
+          session: string
+          status: string
+          submission_count: number
+          submitted_at: string | null
+          submitted_by: string | null
+          term: Database["public"]["Enums"]["term_name"]
+          updated_at: string
+          week: number
+          week_ending: string
+        }
+        Insert: {
+          class_id: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          review_comment?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          school_id: string
+          session: string
+          status?: string
+          submission_count?: number
+          submitted_at?: string | null
+          submitted_by?: string | null
+          term: Database["public"]["Enums"]["term_name"]
+          updated_at?: string
+          week: number
+          week_ending: string
+        }
+        Update: {
+          class_id?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          review_comment?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          school_id?: string
+          session?: string
+          status?: string
+          submission_count?: number
+          submitted_at?: string | null
+          submitted_by?: string | null
+          term?: Database["public"]["Enums"]["term_name"]
+          updated_at?: string
+          week?: number
+          week_ending?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "weekly_work_records_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "weekly_work_records_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -3699,6 +3877,10 @@ export type Database = {
       assign_form_master: {
         Args: { _class_id: string; _school_id: string; _teacher_id?: string }
         Returns: Json
+      }
+      can_access_weekly_work: {
+        Args: { _class_id: string; _school_id: string; _user_id: string }
+        Returns: boolean
       }
       can_enter_class_scores: {
         Args: { _class_id: string; _school_id: string; _user_id: string }
@@ -3714,6 +3896,10 @@ export type Database = {
       }
       can_submit_school_subject: {
         Args: { _school_id: string; _user_id: string }
+        Returns: boolean
+      }
+      can_write_weekly_entry: {
+        Args: { _record_id: string; _subject_id: string; _user_id: string }
         Returns: boolean
       }
       delete_generated_report_cards: {

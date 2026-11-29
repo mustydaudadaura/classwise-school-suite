@@ -34,6 +34,7 @@ import { Route as AuthenticatedIslamicRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedKioskRouteImport } from './routes/_authenticated/kiosk'
 import { Route as AuthenticatedMyAttendanceRouteImport } from './routes/_authenticated/my-attendance'
 import { Route as AuthenticatedPromotionRouteImport } from './routes/_authenticated/promotion'
+import { Route as AuthenticatedRecordOfWorkRouteImport } from './routes/_authenticated/record-of-work'
 import { Route as AuthenticatedReportCardsRouteImport } from './routes/_authenticated/report-cards'
 import { Route as AuthenticatedReportDistributionRouteImport } from './routes/_authenticated/report-distribution'
 import { Route as AuthenticatedResultsRouteImport } from './routes/_authenticated/results'
@@ -195,6 +196,12 @@ const AuthenticatedPromotionRoute = AuthenticatedPromotionRouteImport.update({
   path: '/promotion',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedRecordOfWorkRoute =
+  AuthenticatedRecordOfWorkRouteImport.update({
+    id: '/record-of-work',
+    path: '/record-of-work',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedReportCardsRoute =
   AuthenticatedReportCardsRouteImport.update({
     id: '/report-cards',
@@ -387,6 +394,7 @@ export interface FileRoutesByFullPath {
   '/kiosk': typeof AuthenticatedKioskRoute
   '/my-attendance': typeof AuthenticatedMyAttendanceRoute
   '/promotion': typeof AuthenticatedPromotionRoute
+  '/record-of-work': typeof AuthenticatedRecordOfWorkRoute
   '/report-cards': typeof AuthenticatedReportCardsRoute
   '/report-distribution': typeof AuthenticatedReportDistributionRoute
   '/results': typeof AuthenticatedResultsRoute
@@ -443,6 +451,7 @@ export interface FileRoutesByTo {
   '/kiosk': typeof AuthenticatedKioskRoute
   '/my-attendance': typeof AuthenticatedMyAttendanceRoute
   '/promotion': typeof AuthenticatedPromotionRoute
+  '/record-of-work': typeof AuthenticatedRecordOfWorkRoute
   '/report-cards': typeof AuthenticatedReportCardsRoute
   '/report-distribution': typeof AuthenticatedReportDistributionRoute
   '/results': typeof AuthenticatedResultsRoute
@@ -502,6 +511,7 @@ export interface FileRoutesById {
   '/_authenticated/kiosk': typeof AuthenticatedKioskRoute
   '/_authenticated/my-attendance': typeof AuthenticatedMyAttendanceRoute
   '/_authenticated/promotion': typeof AuthenticatedPromotionRoute
+  '/_authenticated/record-of-work': typeof AuthenticatedRecordOfWorkRoute
   '/_authenticated/report-cards': typeof AuthenticatedReportCardsRoute
   '/_authenticated/report-distribution': typeof AuthenticatedReportDistributionRoute
   '/_authenticated/results': typeof AuthenticatedResultsRoute
@@ -561,6 +571,7 @@ export interface FileRouteTypes {
     | '/kiosk'
     | '/my-attendance'
     | '/promotion'
+    | '/record-of-work'
     | '/report-cards'
     | '/report-distribution'
     | '/results'
@@ -617,6 +628,7 @@ export interface FileRouteTypes {
     | '/kiosk'
     | '/my-attendance'
     | '/promotion'
+    | '/record-of-work'
     | '/report-cards'
     | '/report-distribution'
     | '/results'
@@ -675,6 +687,7 @@ export interface FileRouteTypes {
     | '/_authenticated/kiosk'
     | '/_authenticated/my-attendance'
     | '/_authenticated/promotion'
+    | '/_authenticated/record-of-work'
     | '/_authenticated/report-cards'
     | '/_authenticated/report-distribution'
     | '/_authenticated/results'
@@ -902,6 +915,13 @@ declare module '@tanstack/react-router' {
       path: '/promotion'
       fullPath: '/promotion'
       preLoaderRoute: typeof AuthenticatedPromotionRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/record-of-work': {
+      id: '/_authenticated/record-of-work'
+      path: '/record-of-work'
+      fullPath: '/record-of-work'
+      preLoaderRoute: typeof AuthenticatedRecordOfWorkRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/report-cards': {
@@ -1142,6 +1162,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedKioskRoute: typeof AuthenticatedKioskRoute
   AuthenticatedMyAttendanceRoute: typeof AuthenticatedMyAttendanceRoute
   AuthenticatedPromotionRoute: typeof AuthenticatedPromotionRoute
+  AuthenticatedRecordOfWorkRoute: typeof AuthenticatedRecordOfWorkRoute
   AuthenticatedReportCardsRoute: typeof AuthenticatedReportCardsRoute
   AuthenticatedReportDistributionRoute: typeof AuthenticatedReportDistributionRoute
   AuthenticatedResultsRoute: typeof AuthenticatedResultsRoute
@@ -1177,6 +1198,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedKioskRoute: AuthenticatedKioskRoute,
   AuthenticatedMyAttendanceRoute: AuthenticatedMyAttendanceRoute,
   AuthenticatedPromotionRoute: AuthenticatedPromotionRoute,
+  AuthenticatedRecordOfWorkRoute: AuthenticatedRecordOfWorkRoute,
   AuthenticatedReportCardsRoute: AuthenticatedReportCardsRoute,
   AuthenticatedReportDistributionRoute: AuthenticatedReportDistributionRoute,
   AuthenticatedResultsRoute: AuthenticatedResultsRoute,

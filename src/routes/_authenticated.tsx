@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import {
   LayoutDashboard, Users, BookOpen, FileText, Building2, LogOut,
   GraduationCap, UserCog, Menu, X, Award, CalendarCheck, Wallet, Megaphone, ScrollText, MoonStar,
-  UserCheck, Tablet, Activity, LayoutGrid, ScanLine, ClipboardList, CalendarDays,
+  UserCheck, Tablet, Activity, LayoutGrid, ScanLine, ClipboardList, CalendarDays, NotebookPen,
 } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -22,7 +22,7 @@ export const Route = createFileRoute("/_authenticated")({
   component: AuthedLayout,
 });
 
-const PAGE_ACCESS: Record<string, SchoolPermission> = { "/staff-attendance": "staffatt.view", "/kiosk": "staffatt.kiosk", "/students": "students.view", "/admissions": "students.view", "/classes": "academics.view", "/academics": "academics.view", "/islamic": "academics.view", "/promotion": "promotion.edit", "/results": "results.edit", "/attendance": "attendance.view", "/attendance-register": "attendance.view", "/attendance-scan": "attendance.edit", "/fees": "fees.view", "/announcements": "communication.view", "/report-cards": "results.view", "/report-distribution": "results.view", "/scratch-cards": "settings.edit", "/id-cards": "students.view", "/documents": "students.view", "/users": "users.edit", "/staff": "users.edit", "/settings": "settings.edit" };
+const PAGE_ACCESS: Record<string, SchoolPermission> = { "/staff-attendance": "staffatt.view", "/kiosk": "staffatt.kiosk", "/students": "students.view", "/admissions": "students.view", "/classes": "academics.view", "/academics": "academics.view", "/record-of-work": "academics.view", "/islamic": "academics.view", "/promotion": "promotion.edit", "/results": "results.edit", "/attendance": "attendance.view", "/attendance-register": "attendance.view", "/attendance-scan": "attendance.edit", "/fees": "fees.view", "/announcements": "communication.view", "/report-cards": "results.view", "/report-distribution": "results.view", "/scratch-cards": "settings.edit", "/id-cards": "students.view", "/documents": "students.view", "/users": "users.edit", "/staff": "users.edit", "/settings": "settings.edit" };
 
 const NAV = [
   { group: "Overview", to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ["super_admin", "school_admin", "teacher", "form_master", "accountant", "student", "parent"] },
@@ -35,6 +35,7 @@ const NAV = [
   { group: "Student Affairs", to: "/documents", label: "Certificates & Reports", icon: ScrollText, roles: ["super_admin", "school_admin"] },
   { group: "Academic Affairs", to: "/classes", label: "Classes & Subjects", icon: BookOpen, roles: ["super_admin", "school_admin", "teacher", "form_master"] },
   { group: "Academic Affairs", to: "/academics", label: "Teaching & Timetable", icon: CalendarCheck, roles: ["super_admin", "school_admin", "teacher", "form_master"] },
+  { group: "Academic Affairs", to: "/record-of-work", label: "Weekly Record of Work", icon: NotebookPen, roles: ["super_admin", "school_admin", "teacher", "form_master"] },
   { group: "Academic Affairs", to: "/islamic", label: "Islamic Programmes", icon: MoonStar, roles: ["super_admin", "school_admin", "teacher", "form_master"] },
   { group: "Academic Affairs", to: "/results", label: "Results Entry", icon: FileText, roles: ["super_admin", "school_admin", "teacher", "form_master"] },
   { group: "Academic Affairs", to: "/term-records", label: "Term Records", icon: CalendarCheck, roles: ["super_admin", "school_admin", "teacher", "form_master"] },

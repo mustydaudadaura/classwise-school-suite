@@ -32,20 +32,21 @@
 - Form masters admit students into their own class through a checked database function; those students stay inactive until a school admin activates them, so admin approval cannot be bypassed.
 - Registration controls use school-scoped permission checks; only school administrators register classes, subjects and general admissions, while form masters admit into their own class through the checked RPC as inactive rows awaiting admin activation. Preserve the assigned-class form-master path and verify saved approval state.
 - Registration editing/rejection uses a field-allowlisted invoker RPC with school-administrator checks and preserved activation state; rejection reasons remain on inactive records. Staff profile and custom-role editors use school-scoped RLS updates without changing login identities or school affiliation, so editing cannot grant cross-school access.
-- Passport AI enhancement runs only in the staff-checked /api/passport-enhance route.
+- Passport AI runs only in staff-checked /api/passport-enhance.
 - Class positions come only from the shared position-ranking module (school-chosen method stored in the report template); report PDFs are made in the browser from the same report renderer, and WhatsApp delivery status rows are bound to the report card's own student so a result never reaches another parent.
 - Scratch-card PINs are stored only as school-bound hashes and redeemed through one atomic service-only database function; each card copies price/views/expiry at creation so rule changes never alter sold cards.
-- ID cards get a random verification code; the public QR check shows only printed card details.
+- ID cards carry a random code; public QR check shows only printed details.
 - Unsaved score entries persist as per-device drafts (shared score-drafts helper); auto-save (on by default, teacher can switch off) writes only complete valid cells through the same approval-checked save, and publishing is refused for a class with no saved scores so zero reports never reach parents.
 - Form masters may edit biodata/passport of students in their assigned class through a dedicated RLS update policy; a trigger blocks class, status, login and school changes by non-administrators so edits never move or promote students.
 
-- Staff Register: school-admin-only table for all staff; optional logins reuse the checked staff-account function, keeping login/role/salary data separate.
+- Staff Register is school-admin-only; optional logins reuse the checked staff-account function.
 
 - List pages with detail routes: `name.index.tsx`.
-- Report lists, parent portal and verification show only real school rows, never samples.
+- Report lists, parent portal and verification show only real rows.
 
 - Score limits/missing-score checks use the shared score-limits helper; zero-fill never overwrites saved scores.
-- Department tiles read the shared departments config; every tile opens a real page.
-- Standard roles are custom-role presets in one module; menus honour grants only when the DB agrees.
+- Department tiles come from src/lib/departments.ts; each opens a real page.
+- Standard roles are custom-role presets; menus honour only DB-confirmed grants.
 
-- Register maths/opening days only in src/lib/attendance-register.ts (reads school_calendar_events); QR scans use invoker RPC scan_student_attendance, never overwrite marks.
+- Register maths/opening days only in src/lib/attendance-register.ts; QR scans use RPC scan_student_attendance and never overwrite marks.
+- Weekly Record of Work rules: src/lib/weekly-record.ts; DB triggers freeze submitted weeks and gate review on academics.edit.

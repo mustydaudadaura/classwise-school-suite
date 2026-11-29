@@ -6,7 +6,7 @@ export type DepartmentPath =
   | "/staff" | "/users" | "/staff-attendance" | "/classes" | "/academics"
   | "/results" | "/term-records" | "/report-cards" | "/report-distribution"
   | "/scratch-cards" | "/fees" | "/attendance" | "/kiosk" | "/announcements" | "/islamic"
-  | "/calendar" | "/attendance-register" | "/attendance-scan";
+  | "/calendar" | "/attendance-register" | "/attendance-scan" | "/record-of-work";
 
 export type StaffRole = "super_admin" | "school_admin" | "teacher" | "accountant";
 
@@ -72,12 +72,13 @@ export const DEPARTMENTS: Department[] = [
     links: [
       { label: "Classes & Subjects", description: "Classes, subjects and allocations", to: "/classes", permission: "academics.view", roles: ACADEMIC },
       { label: "Teaching & Timetable", description: "Timetable, scheme of work and lesson notes", to: "/academics", permission: "academics.view", roles: ACADEMIC },
+      { label: "Weekly Record of Work", description: "Teachers type each week's work per subject; review and termly coverage", to: "/record-of-work", permission: "academics.view", roles: ACADEMIC },
       { label: "Results Entry", description: "Continuous assessment and exam scores", to: "/results", permission: "results.edit", roles: ACADEMIC },
       { label: "Term Records", description: "Days present and skill ratings", to: "/term-records", roles: ACADEMIC },
       { label: "Report Cards", description: "Generate and view report cards", to: "/report-cards", permission: "results.view", roles: ACADEMIC },
       { label: "Report PDFs & WhatsApp", description: "Download and share report cards", to: "/report-distribution", permission: "results.view", roles: ACADEMIC },
     ],
-    planned: [{ label: "Weekly Record of Work (teacher free-text)", phase: 4 }, { label: "Lesson delivery and curriculum coverage", phase: 4 }],
+    planned: [{ label: "Lesson delivery records per lesson", phase: 4 }],
   },
   {
     slug: "finance", title: "Finance & Accounts", short: "Finance & Accounts",
@@ -109,6 +110,7 @@ export const DEPARTMENTS: Department[] = [
     color: "var(--dept-violet)", roles: ACADEMIC, stats: ["pendingSubmissions"],
     links: [
       { label: "Lesson Notes & Scheme of Work", description: "Submit and review teaching records", to: "/academics", permission: "academics.view", roles: ACADEMIC },
+      { label: "Weekly Record of Work", description: "Weekly records waiting for review", to: "/record-of-work", permission: "academics.view", roles: ACADEMIC },
       { label: "Certificates & Reports", description: "Generated school documents", to: "/documents", permission: "students.view", roles: ADMIN },
     ],
     planned: [{ label: "One central submission desk with versions and deadlines", phase: 5 }],

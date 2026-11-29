@@ -2,7 +2,7 @@
 
 ## Integrated platform (approved plan)
 - [x] Phase 2: departmental dashboard, 15 department pages, grouped side menu (desktop + phone verified)
-- [ ] Phase 3: school calendar, attendance register reports (boys/girls), student QR cards and scanning — waits on owner confirming Phase 2
+- [x] Phase 3: school calendar, attendance register reports (boys/girls, weekly/monthly/termly, print/Excel), ID-card QR scan attendance, Replace QR (QR stays on card front)
 - [ ] Phase 4: Weekly Record of Work, lesson delivery, curriculum coverage
 - [ ] Phase 5: Submissions & School Records
 - [ ] Phase 6: Supervision & Inspection Centre

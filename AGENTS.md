@@ -39,11 +39,13 @@
 - Unsaved score entries persist as per-device drafts (shared score-drafts helper); auto-save (on by default, teacher can switch off) writes only complete valid cells through the same approval-checked save, and publishing is refused for a class with no saved scores so zero reports never reach parents.
 - Form masters may edit biodata/passport of students in their assigned class through a dedicated RLS update policy; a trigger blocks class, status, login and school changes by non-administrators so edits never move or promote students.
 
-- The Staff Register keeps every staff member (with or without a login) in its own school-admin-only table; optional logins reuse the checked staff-account server function and sync ID-card details, so login, role and salary data stay separately protected.
+- Staff Register: school-admin-only table for all staff; optional logins reuse the checked staff-account function, keeping login/role/salary data separate.
 
 - List pages with detail routes: `name.index.tsx`.
 - Report lists, parent portal and verification show only real school rows, never samples.
 
 - Score limits/missing-score checks use the shared score-limits helper; zero-fill never overwrites saved scores.
-- Department tiles/pages read one shared departments config so every tile opens a real page.
+- Department tiles read the shared departments config; every tile opens a real page.
 - Standard roles are custom-role presets in one module; menus honour grants only when the DB agrees.
+
+- Register maths/opening days only in src/lib/attendance-register.ts (reads school_calendar_events); QR scans use invoker RPC scan_student_attendance, never overwrite marks.

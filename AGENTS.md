@@ -34,7 +34,7 @@
 - Registration editing/rejection uses a field-allowlisted invoker RPC with school-administrator checks and preserved activation state; rejection reasons remain on inactive records. Staff profile and custom-role editors use school-scoped RLS updates without changing login identities or school affiliation, so editing cannot grant cross-school access.
 - Class positions come only from the shared position-ranking module (school-chosen method stored in the report template); report PDFs are made in the browser from the same report renderer, and WhatsApp delivery status rows are bound to the report card's own student so a result never reaches another parent.
 - Scratch-card PINs are stored only as school-bound hashes and redeemed through one atomic service-only database function; each card copies price/views/expiry at creation so rule changes never alter sold cards.
-- ID cards carry a random code; public QR check shows only printed details.
+- ID cards carry a random code; card rules in src/lib/id-cards.ts; public QR check never shows parent phone.
 - Unsaved score entries persist as per-device drafts (shared score-drafts helper); auto-save (on by default, teacher can switch off) writes only complete valid cells through the same approval-checked save, and publishing is refused for a class with no saved scores so zero reports never reach parents.
 - Form masters may edit biodata/passport of students in their assigned class through a dedicated RLS update policy; a trigger blocks class, status, login and school changes by non-administrators so edits never move or promote students.
 
@@ -49,4 +49,3 @@
 
 - Register maths/opening days only in src/lib/attendance-register.ts; report attendance: typed term records, else register (reportAttendance); QR scans use RPC scan_student_attendance and never overwrite marks.
 - Weekly Record of Work rules: src/lib/weekly-record.ts; DB triggers freeze submitted weeks and gate review on academics.edit.
-- ID card faces live in src/components/IdCardFace.tsx; logo colours, back-sheet mirroring and parent phone choice are in src/lib/id-cards.ts (tested); the public QR check never shows the parent phone.

@@ -49,3 +49,4 @@
 
 - Register maths/opening days only in src/lib/attendance-register.ts; report attendance: typed term records, else register (reportAttendance); QR scans use RPC scan_student_attendance and never overwrite marks.
 - Weekly Record of Work rules: src/lib/weekly-record.ts; DB triggers freeze submitted weeks and gate review on academics.edit.
+- ID card faces live in src/components/IdCardFace.tsx; logo colours, back-sheet mirroring and parent phone choice are in src/lib/id-cards.ts (tested); the public QR check never shows the parent phone.

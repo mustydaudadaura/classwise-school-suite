@@ -2,6 +2,7 @@ import { computePositions, resolveRanking } from "@/lib/position-ranking";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { aggregateEnteredScores } from "@/lib/report-scores";
+import { openingDays as registerOpeningDays, pupilRegister, reportAttendance, type RegisterMark } from "@/lib/attendance-register";
 import { DeleteReportCardsInput } from "@/lib/report-card-deletion";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
@@ -352,6 +353,23 @@ export const publishReportCards = createServerFn({ method: "POST" })
     const termMap = new Map((termRows ?? []).map((t) => [t.student_id, t]));
     const tpl = (school?.report_template ?? {}) as Record<string, unknown>;
     const daysOpened = Number.isFinite(Number(tpl.days_opened)) && Number(tpl.days_opened) > 0 ? Math.round(Number(tpl.days_opened)) : null;
+    // Daily attendance register for this term (dates from the school calendar's term entry).
+    const { data: calRows } = await db.from("school_calendar_events")
+      .select("kind, start_date, end_date, term, session").eq("school_id", cls.school_id);
+    const termSpan = (calRows ?? []).find((e) => e.kind === "term" && e.session === data.session && e.term === data.term);
+    let regDays: string[] = [];
+    const regMarks: RegisterMark[] = [];
+    if (termSpan) {
+      regDays = registerOpeningDays(termSpan.start_date, termSpan.end_date, calRows ?? [], new Date().toISOString().slice(0, 10));
+      for (let from = 0; ; from += 1000) {
+        const { data: page, error: attErr } = await db.from("attendance")
+          .select("student_id, date, status").eq("school_id", cls.school_id).eq("class_id", data.class_id)
+          .gte("date", termSpan.start_date).lte("date", termSpan.end_date).order("id").range(from, from + 999);
+        if (attErr) throw new Error("The attendance register could not be loaded. Nothing was generated.");
+        regMarks.push(...((page ?? []) as RegisterMark[]));
+        if (!page || page.length < 1000) break;
+      }
+    }
     const tplResumption = typeof tpl.next_resumption_date === "string" && tpl.next_resumption_date ? tpl.next_resumption_date : null;
 
     for (let i = 0; i < ranked.length; i++) {
@@ -387,11 +405,15 @@ export const publishReportCards = createServerFn({ method: "POST" })
 
       if (!data.next_resumption_date && tplResumption) (payload as any).next_resumption_date = tplResumption;
       const tr = termMap.get(r.student_id);
-      if (daysOpened != null) (payload as any).days_total = daysOpened;
-      if (tr?.days_present != null) {
-        (payload as any).days_present = tr.days_present;
-        if (daysOpened != null) (payload as any).days_absent = Math.max(0, daysOpened - tr.days_present);
-      }
+      const att = reportAttendance({
+        manualOpened: daysOpened,
+        manualPresent: tr?.days_present ?? null,
+        openingDays: regDays.length,
+        register: termSpan ? pupilRegister(r.student_id, regMarks, regDays) : null,
+      });
+      if (att.days_total != null) (payload as any).days_total = att.days_total;
+      if (att.days_present != null) (payload as any).days_present = att.days_present;
+      if (att.days_absent != null) (payload as any).days_absent = att.days_absent;
       if (tr && tr.psychomotor && Object.keys(tr.psychomotor as object).length) (payload as any).psychomotor = tr.psychomotor;
       if (tr && tr.affective && Object.keys(tr.affective as object).length) (payload as any).affective = tr.affective;
       if (!data.post_to_portal) payload.published = Boolean((existing as any)?.published);

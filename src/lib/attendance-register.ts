@@ -168,3 +168,25 @@ export function cardCodeFromScan(text: string): string | null {
   const m = t.match(/verify-id\/([A-Za-z0-9]{8,32})/) ?? t.match(/^([A-Za-z0-9]{8,32})$/);
   return m?.[1] ? m[1].toUpperCase() : null;
 }
+
+export type ReportAttendance = { days_total: number | null; days_present: number | null; days_absent: number | null };
+
+/**
+ * Attendance figures for a report card. Typed term-record values win; otherwise the daily
+ * register fills them. A pupil with no register marks in the term gets no figure (never 0).
+ */
+export function reportAttendance(input: {
+  manualOpened: number | null;
+  manualPresent: number | null;
+  openingDays: number;
+  register: PupilRow | null;
+}): ReportAttendance {
+  const reg = input.register && input.register.unmarked < input.openingDays ? input.register : null;
+  const days_total = input.manualOpened ?? (input.openingDays > 0 ? input.openingDays : null);
+  const days_present = input.manualPresent ?? (reg ? reg.present + reg.late : null);
+  const days_absent =
+    days_present == null ? null
+      : days_total != null ? Math.max(0, days_total - days_present)
+        : reg && input.manualPresent == null ? reg.absent : null;
+  return { days_total, days_present, days_absent };
+}

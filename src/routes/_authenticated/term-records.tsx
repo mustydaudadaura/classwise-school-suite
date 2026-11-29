@@ -125,7 +125,7 @@ function TermRecordsPage() {
           <div className="space-y-1"><Label>Term</Label>
             <Select value={term} onValueChange={(v) => setTerm(v as typeof term)}><SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent><SelectItem value="first">First</SelectItem><SelectItem value="second">Second</SelectItem><SelectItem value="third">Third</SelectItem></SelectContent></Select></div>
-          <p className="text-xs text-muted-foreground sm:col-span-3">Times school opened this term: <strong>{daysOpened ?? "not set"}</strong>{daysOpened == null && isAdmin ? <> — set it in <Link to="/settings" className="underline">report card settings</Link>.</> : null}</p>
+          <p className="text-xs text-muted-foreground sm:col-span-3">Times school opened this term: <strong>{daysOpened ?? "not set"}</strong>{daysOpened == null && isAdmin ? <> — set it in <Link to="/settings" className="underline">report card settings</Link>.</> : null} Leave “days present” blank to use the daily attendance register automatically on the report card.</p>
         </CardContent>
       </Card>
 

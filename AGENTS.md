@@ -48,5 +48,5 @@
 - Department tiles come from src/lib/departments.ts; each opens a real page.
 - Standard roles are custom-role presets; menus honour only DB-confirmed grants.
 
-- Register maths/opening days only in src/lib/attendance-register.ts; QR scans use RPC scan_student_attendance and never overwrite marks.
+- Register maths/opening days only in src/lib/attendance-register.ts; report cards take days present/opened from typed term records first, else the daily register for the calendar term (reportAttendance), never 0 for unmarked pupils; QR scans use RPC scan_student_attendance and never overwrite marks.
 - Weekly Record of Work rules: src/lib/weekly-record.ts; DB triggers freeze submitted weeks and gate review on academics.edit.

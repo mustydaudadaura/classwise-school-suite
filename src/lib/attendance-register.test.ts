@@ -51,3 +51,20 @@ describe("attendance register", () => {
     expect(cardCodeFromScan("Aisha Bello, JSS1")).toBeNull();
   });
 });
+
+import { reportAttendance } from "./attendance-register";
+describe("report card attendance from the register", () => {
+  const reg = { student_id: "a", present: 40, late: 5, absent: 10, excused: 2, unmarked: 3, percent: null };
+  it("fills days present (present + late) and absent from the register", () => {
+    expect(reportAttendance({ manualOpened: null, manualPresent: null, openingDays: 60, register: reg }))
+      .toEqual({ days_total: 60, days_present: 45, days_absent: 15 });
+  });
+  it("typed term-record figures win over the register", () => {
+    expect(reportAttendance({ manualOpened: 62, manualPresent: 50, openingDays: 60, register: reg }))
+      .toEqual({ days_total: 62, days_present: 50, days_absent: 12 });
+  });
+  it("gives no figure for a pupil never marked, instead of 0", () => {
+    const none = { ...reg, present: 0, late: 0, absent: 0, excused: 0, unmarked: 60 };
+    expect(reportAttendance({ manualOpened: null, manualPresent: null, openingDays: 60, register: none }).days_present).toBeNull();
+  });
+});

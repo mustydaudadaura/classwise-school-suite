@@ -351,7 +351,6 @@
   -webkit-print-color-adjust: exact;
 }
 .report-sheet .report-fee-value {
-  font-size: 1.2em !important;
   line-height: 1.25;
   border-bottom: 2px solid var(--report-colour-red) !important;
 }

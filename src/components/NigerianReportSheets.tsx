@@ -105,7 +105,7 @@ export function NigerianReportSheet({ rc, assessments, qrDataUrl, design: design
   const Photo = ({ w = 82, h = 96 }: { w?: number; h?: number }) => <div style={{ width: w, height: h, border: `1px solid ${line}`, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', fontSize: bodySize, color: '#777' }}>{student.photo_url ? <img src={student.photo_url} alt="Student passport" crossOrigin="anonymous" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : 'Passport'}</div>;
   const Watermark = () => school.logo_url ? <img src={school.logo_url} alt="" aria-hidden="true" crossOrigin="anonymous" style={{ position: 'absolute', inset: 0, margin: 'auto', width: 420, opacity: 0.06, pointerEvents: 'none' }} /> : null;
   const Table = ({ children, style }: { children: ReactNode; style?: CSSProperties }) => <table style={{ width: '100%', borderCollapse: 'collapse', ...style }}><tbody>{children}</tbody></table>;
-  const KV = ({ rows }: { rows: [string, ReactNode][] }) => <>{rows.map(([k, v]) => <tr key={k}><td style={{ ...cell, fontWeight: 700, width: '45%' }}>{k}</td><td style={cell}>{v}</td></tr>)}</>;
+  const KV = ({ rows }: { rows: [string, ReactNode][] }) => <>{rows.map(([k, v]) => <tr key={k}><td className={k === t.fees ? 'report-fee-label' : undefined} style={{ ...cell, fontWeight: 700, width: '45%' }}>{k}</td><td className={k === t.fees ? 'report-fee-value' : undefined} style={cell}>{v}</td></tr>)}</>;
 
   const traitValue = (group: 'affective' | 'psychomotor', key: string) => { const v = rc[group]?.[key]; return v == null ? null : Number(v); };
   const TickGrid = ({ group, title }: { group: 'affective' | 'psychomotor'; title: string }) => (
@@ -192,9 +192,10 @@ export function NigerianReportSheet({ rc, assessments, qrDataUrl, design: design
 
   const resumption = rc.next_resumption_date || template.next_resumption_date || null;
   const fee = nextTermFee(rc.schools?.report_template, rc.classes?.section);
+  const feeAmount = fee != null ? `₦${new Intl.NumberFormat('en-NG').format(fee)}` : null;
+  const feeRows: [string, ReactNode][] = feeAmount == null ? [] : [[t.fees, <bdi>{feeAmount}</bdi>]];
   const nextTerm = <Table><tr>
     <td style={{ ...cell, fontWeight: 700 }}>{t.resumes}</td><td style={cell}>{resumption ? new Date(resumption + 'T00:00:00').toLocaleDateString(rtl ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '—'}</td>
-    <td style={{ ...cell, fontWeight: 700 }}>{t.fees}</td><td style={cell}>{fee != null ? `₦${new Intl.NumberFormat('en-NG').format(fee)}` : '—'}</td>
   </tr></Table>;
 
   const remarks = <Table>
@@ -203,7 +204,7 @@ export function NigerianReportSheet({ rc, assessments, qrDataUrl, design: design
   </Table>;
 
   const attendanceRows: [string, ReactNode][] = [[t.opened, num(rc.days_total)], [t.present, num(rc.days_present)], [t.absent, num(rc.days_absent)]];
-  const summaryRows: [string, ReactNode][] = [[t.obtainable, num(obtainable || null)], [t.obtained, num(totals.total)], [t.average, num(pct)], ...(positions.class ? [[t.position, num(assessments.length ? rc.position : null)] as [string, ReactNode]] : []), [t.classSize, num(assessments.length ? rc.class_size : null)]];
+  const summaryRows: [string, ReactNode][] = [[t.obtainable, num(obtainable || null)], [t.obtained, num(totals.total)], [t.average, num(pct)], ...(positions.class ? [[t.position, num(assessments.length ? rc.position : null)] as [string, ReactNode]] : []), ...feeRows, [t.classSize, num(assessments.length ? rc.class_size : null)]];
 
   let body: ReactNode;
   if (design === 'sheet_emerald') {
@@ -292,7 +293,7 @@ export function NigerianReportSheet({ rc, assessments, qrDataUrl, design: design
         <tr><td style={sc}>{t.opened}</td><td style={cell}>{num(rc.days_total)}</td><td style={sc}>{t.present} / {t.absent}</td><td style={cell}>{num(rc.days_present)} / {num(rc.days_absent)}</td></tr>
       </Table>
       <div style={{ marginTop: 6, flex: 1, display: 'flex', flexDirection: 'column' }}>{results('fmp')}<Charts /></div>
-      <Table><tr><td style={sc}>{t.marksObtainable}: {num(obtainable || null)}</td><td style={sc}>{t.marksObtained}: {num(totals.total)}</td><td style={sc}>{t.percentage}: {num(pct)}%</td>{positions.class && <td style={sc}>{t.position}: {num(assessments.length ? rc.position : null)}</td>}</tr></Table>
+      <Table><tr><td style={sc}>{t.marksObtainable}: {num(obtainable || null)}</td><td style={sc}>{t.marksObtained}: {num(totals.total)}</td><td style={sc}>{t.percentage}: {num(pct)}%</td>{(positions.class || feeAmount != null) && <td style={sc}>{positions.class && <div>{t.position}: {num(assessments.length ? rc.position : null)}</div>}{feeAmount != null && <div className="report-fee-callout"><div className="report-fee-label">{t.fees}</div><div className="report-fee-value"><bdi>{feeAmount}</bdi></div></div>}</td>}</tr></Table>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', marginTop: 6 }}>
         <ScoreGrid group="psychomotor" title={t.psychomotor} />
         <ScoreGrid group="affective" title={t.affective} />

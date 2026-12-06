@@ -17,7 +17,7 @@ async function fetchAll<T>(build: (from: number, to: number) => PromiseLike<{ da
     const { data, error } = await build(from, from + 999);
     if (error) throw error;
     rows.push(...(data ?? []));
-    if (!data || data.length < 1000 || rows.length >= 20000) return rows;
+    if (!data || data.length < 1000) return rows;
   }
 }
 
@@ -69,7 +69,7 @@ export function ResultPublicationAlert({ schoolId }: { schoolId: string }) {
                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
                 <div className="min-w-0">
                   <p className="font-bold text-foreground">{row.className}</p>
-                  <p className="text-xs text-muted-foreground">{row.pupilCount} pupils · {row.subjectCount} subjects · {row.savedScores}/{row.expectedScores} scores saved{row.publishedPupils ? ` · ${row.publishedPupils}/${row.pupilCount} already posted` : ""}</p>
+                  <p className="text-xs text-muted-foreground">{row.pupilCount} pupil{row.pupilCount === 1 ? "" : "s"} · {row.subjectCount} subject{row.subjectCount === 1 ? "" : "s"} · {row.savedScores}/{row.expectedScores} scores saved{row.publishedPupils ? ` · ${row.publishedPupils}/${row.pupilCount} already posted` : ""}</p>
                 </div>
               </div>
               <Button asChild size="sm" className="w-full shrink-0 sm:w-auto">

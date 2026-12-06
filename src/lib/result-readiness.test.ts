@@ -1,5 +1,6 @@
 import { describe, expect, it } from "./test-compat";
 import { buildClassResultProgress, type ResultAssessment } from "./result-readiness";
+import { CURRENT_ACADEMIC_SESSION } from "./academic-session";
 
 const classes = [{ id: "c1", name: "Primary 2", arm: "A" }];
 const students = [{ id: "p1", class_id: "c1" }, { id: "p2", class_id: "c1" }];
@@ -9,10 +10,30 @@ function scores(missing?: string): ResultAssessment[] {
   return students.flatMap((pupil) => subjects.map((subject) => ({
     class_id: "c1", student_id: pupil.id, subject_id: subject.id,
     total: `${pupil.id}:${subject.id}` === missing ? null : 60,
-  }))).filter((score) => `${score.student_id}:${score.subject_id}` !== missing || score.total === null);
+  })));
 }
 
 describe("class result publication readiness", () => {
+  it("uses 2026/2027 for new academic work", () => {
+    expect(CURRENT_ACADEMIC_SESSION).toBe("2026/2027");
+  });
+
+  it("never marks a class with no pupils or no registered subjects complete", () => {
+    const [noPupils] = buildClassResultProgress({ classes, students: [], subjects, assessments: [], reportCards: [] });
+    const [noSubjects] = buildClassResultProgress({ classes, students, subjects: [], assessments: [], reportCards: [] });
+    expect(noPupils?.awaitingPublication).toBe(false);
+    expect(noSubjects?.awaitingPublication).toBe(false);
+  });
+
+  it("ignores scores from other classes and unregistered subjects", () => {
+    const [row] = buildClassResultProgress({ classes, students, subjects, assessments: [
+      ...scores("p2:s2"),
+      { class_id: "other", student_id: "p2", subject_id: "s2", total: 70 },
+      { class_id: "c1", student_id: "p2", subject_id: "other-subject", total: 70 },
+    ], reportCards: [] });
+    expect(row?.savedScores).toBe(3);
+    expect(row?.awaitingPublication).toBe(false);
+  });
   it("marks a class ready only after all pupils have scores in all registered subjects", () => {
     const [row] = buildClassResultProgress({ classes, students, subjects, assessments: scores(), reportCards: [] });
     expect(row?.className).toBe("Primary 2 A");

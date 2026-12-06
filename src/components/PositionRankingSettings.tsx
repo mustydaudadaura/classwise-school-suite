@@ -138,7 +138,7 @@ export function PositionRankingSettings({ school }: { school: School }) {
               <SelectTrigger aria-label="Preview class"><SelectValue placeholder="Choose class" /></SelectTrigger>
               <SelectContent>{classes.map((c) => <SelectItem key={c.id} value={c.id}>{[c.name, c.arm].filter(Boolean).join(" ")}</SelectItem>)}</SelectContent>
             </Select>
-            <Input aria-label="Session" placeholder="2025/2026" value={session} onChange={(e) => setSession(e.target.value)} />
+            <Input aria-label="Session" placeholder="2026/2027" value={session} onChange={(e) => setSession(e.target.value)} />
             <Select value={term} onValueChange={(v) => setTerm(v as any)}>
               <SelectTrigger aria-label="Term"><SelectValue /></SelectTrigger>
               <SelectContent><SelectItem value="first">First term</SelectItem><SelectItem value="second">Second term</SelectItem><SelectItem value="third">Third term</SelectItem></SelectContent>

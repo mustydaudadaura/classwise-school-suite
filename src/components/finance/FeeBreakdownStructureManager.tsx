@@ -52,7 +52,7 @@ export function FeeBreakdownStructureManager({
   const qc = useQueryClient();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [selectedClassId, setSelectedClassId] = useState<string>(classes[0]?.id || "");
-  const [session, setSession] = useState("2025/2026");
+  const [session, setSession] = useState("2026/2027");
   const [term, setTerm] = useState<"first" | "second" | "third">("first");
   const [dueDate, setDueDate] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -186,7 +186,7 @@ export function FeeBreakdownStructureManager({
 
                 <div className="space-y-1.5">
                   <Label className="text-xs font-semibold">Academic Session</Label>
-                  <Input value={session} onChange={(e) => setSession(e.target.value)} placeholder="2025/2026" className="text-xs" />
+                  <Input value={session} onChange={(e) => setSession(e.target.value)} placeholder="2026/2027" className="text-xs" />
                 </div>
               </div>
 

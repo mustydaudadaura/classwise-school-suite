@@ -149,7 +149,7 @@ function YearlySummary({ schoolId, school, classes, students }: { schoolId: stri
   return <div className="space-y-4">
     <div className="grid gap-3 sm:grid-cols-3 print:hidden">
       <Select value={classId} onValueChange={setClassId}><SelectTrigger aria-label="Class"><SelectValue placeholder="Select class" /></SelectTrigger><SelectContent>{classes.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent></Select>
-      <Input aria-label="Session" value={session} onChange={e => setSession(e.target.value)} placeholder="2025/2026" />
+      <Input aria-label="Session" value={session} onChange={e => setSession(e.target.value)} placeholder="2026/2027" />
       <Button variant="outline" disabled={!rows.length} onClick={() => window.print()}><Printer className="mr-2 h-4 w-4" />Print summary</Button>
     </div>
     {!classId ? <p className="text-muted-foreground">Choose a class to see each student's three-term results.</p> : q.isPending ? <p>Loading…</p> : q.error ? <p role="alert">{q.error.message}</p> :

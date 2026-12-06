@@ -274,6 +274,13 @@
       "when": 1795940674669,
       "tag": "0038_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796585246952,
+      "tag": "0039_set_current_academic_session_2026_2027",
+      "breakpoints": true
     }
   ]
 }

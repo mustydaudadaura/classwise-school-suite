@@ -118,7 +118,7 @@ function WeeklyRecord({ schoolId, userId }: { schoolId: string; userId: string }
           <div className="space-y-1"><Label>Class</Label>
             <Select value={classId} onValueChange={setClassId}><SelectTrigger aria-label="Class"><SelectValue placeholder="Choose class" /></SelectTrigger>
               <SelectContent>{setup.classes.map((c) => <SelectItem key={c.id} value={c.id}>{classDisplayName(c)}</SelectItem>)}</SelectContent></Select></div>
-          <div className="space-y-1"><Label htmlFor="wr-session">Academic session</Label><Input id="wr-session" value={session} onChange={(e) => setSession(e.target.value)} placeholder="2025/2026" /></div>
+          <div className="space-y-1"><Label htmlFor="wr-session">Academic session</Label><Input id="wr-session" value={session} onChange={(e) => setSession(e.target.value)} placeholder="2026/2027" /></div>
           <div className="space-y-1"><Label>Term</Label>
             <Select value={term} onValueChange={(v) => setTerm(v as TermName)}><SelectTrigger aria-label="Term"><SelectValue /></SelectTrigger>
               <SelectContent>{TERMS.map((t) => <SelectItem key={t} value={t}>{TERM_LABELS[t]}</SelectItem>)}</SelectContent></Select></div>

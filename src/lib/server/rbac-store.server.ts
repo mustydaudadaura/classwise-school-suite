@@ -72,7 +72,7 @@ export const DEFAULT_SCHOOLS: SchoolRecord[] = [
     phone: "08031234567",
     email: "admin@alhuda.edu.ng",
     motto: "Excellence in Knowledge & Character",
-    current_session: "2025/2026",
+    current_session: "2026/2027",
     created_at: "2025-01-10T00:00:00Z",
   },
   {
@@ -83,7 +83,7 @@ export const DEFAULT_SCHOOLS: SchoolRecord[] = [
     phone: "08039876543",
     email: "admin@assalam.edu.ng",
     motto: "Preserving the Divine Quran & Noble Character",
-    current_session: "2025/2026",
+    current_session: "2026/2027",
     created_at: "2025-02-01T00:00:00Z",
   },
 ];
@@ -139,7 +139,7 @@ const DEFAULT_CODES: RegistrationCode[] = [
     status: "active",
     createdAt: new Date().toISOString(),
     expiresAt: null,
-    notes: "Teacher onboarding batch code for 2025/2026 Academic Session",
+    notes: "Teacher onboarding batch code for 2026/2027 Academic Session",
     usedBy: [],
   },
   {

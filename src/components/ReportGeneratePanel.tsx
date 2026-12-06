@@ -19,16 +19,17 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { ReportTemplateSettings } from "@/components/ReportTemplateSettings";
 import { PositionRankingSettings } from "@/components/PositionRankingSettings";
 import { RANKING_METHODS, ordinal, resolveRanking } from "@/lib/position-ranking";
+import { CURRENT_ACADEMIC_SESSION } from "@/lib/academic-session";
 
 type Term = "first" | "second" | "third";
 
 /** Generate report cards straight from saved scores — no approval or separate publish step. */
-export function ReportGeneratePanel({ schoolId }: { schoolId: string }) {
+export function ReportGeneratePanel({ schoolId, initialClassId, initialSession, initialTerm }: { schoolId: string; initialClassId: string; initialSession: string; initialTerm: Term }) {
   const qc = useQueryClient();
   const generate = useServerFn(publishReportCards);
-  const [classId, setClassId] = useState("");
-  const [session, setSession] = useState("");
-  const [term, setTerm] = useState<Term>("first");
+  const [classId, setClassId] = useState(initialClassId);
+  const [session, setSession] = useState(initialSession);
+  const [term, setTerm] = useState<Term>(initialTerm);
   const [studentId, setStudentId] = useState("all");
   const [post, setPost] = useState(true);
   const [done, setDone] = useState<{ count: number; posted: boolean } | null>(null);
@@ -89,7 +90,7 @@ export function ReportGeneratePanel({ schoolId }: { schoolId: string }) {
   });
 
   const sessions = useMemo(() => Array.from(new Set(periods.map((p) => p.session))), [periods]);
-  const activeSession = session || sessions[0] || school?.current_session || "";
+  const activeSession = session || school?.current_session || sessions[0] || CURRENT_ACADEMIC_SESSION;
   const scoreCount = periods.find((p) => p.session === activeSession && p.term === term)?.n ?? 0;
 
   // Class subjects and saved scores, to list every pupil/subject that still has nothing saved.
@@ -147,6 +148,7 @@ export function ReportGeneratePanel({ schoolId }: { schoolId: string }) {
       setDone({ count: r.published, posted: postNow });
       toast.success(`${r.published} report card(s) generated for ${r.class_name}${postNow ? " and posted to the parent portal" : ""}${r.skipped_no_scores ? ` — ${r.skipped_no_scores} pupil(s) with no saved scores skipped` : ""}`);
       void qc.invalidateQueries({ queryKey: ["report-cards-list"] });
+      void qc.invalidateQueries({ queryKey: ["result-publication", schoolId] });
     },
     onError: (e: Error) => toast.error(e.message),
   });

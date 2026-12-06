@@ -289,7 +289,7 @@ function SchoolPortalPage() {
                 <div className="font-semibold text-foreground flex items-center justify-between">
                   <span>Current Academic Session</span>
                   <Badge variant="secondary" className="font-mono text-[10px]">
-                    {school.current_session || "2025/2026"}
+                    {school.current_session || "2026/2027"}
                   </Badge>
                 </div>
                 <p className="text-muted-foreground text-[11px] capitalize">

@@ -134,7 +134,7 @@ export function PaymentHistoryTable({
       },
       invoice: p.fee_invoices ?? {
         title: "School Fee",
-        session: "2025/2026",
+        session: "2026/2027",
         term: "first",
         amount_due: p.amount,
         amount_paid: p.amount,

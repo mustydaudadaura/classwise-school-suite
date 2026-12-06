@@ -4,7 +4,7 @@ import type { QueryClient } from '@tanstack/react-query';
 
 export async function refreshScoreViews(client: QueryClient) {
   // PIN-protected report details are intentionally excluded: refetching consumes a paid view.
-  await Promise.all(['assessments', 'class-monitor-assessments', 'ranking-preview', 'report-card', 'report-cards-list', 'islamiyya-report', 'yearly', 'student-360', 'analytics-assessments', 'dashboard-metrics', 'dashboard-stats', 'super-admin-dashboard-metrics', 'my-results', 'portal-rc', 'portal-summary'].map(key => client.invalidateQueries({ queryKey: [key] })));
+  await Promise.all(['assessments', 'class-monitor-assessments', 'ranking-preview', 'report-card', 'report-cards-list', 'islamiyya-report', 'yearly', 'student-360', 'analytics-assessments', 'dashboard-metrics', 'dashboard-stats', 'super-admin-dashboard-metrics', 'result-publication', 'my-results', 'portal-rc', 'portal-summary'].map(key => client.invalidateQueries({ queryKey: [key] })));
 }
 
 export function classAssessmentOptions(schoolId: string, classId: string, session: string, term: 'first' | 'second' | 'third') {

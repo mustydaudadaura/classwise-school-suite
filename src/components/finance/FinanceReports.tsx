@@ -44,7 +44,7 @@ export function FinanceReports() {
         <CardHeader className="flex flex-row flex-wrap items-end justify-between gap-3">
           <CardTitle className="text-base">Termly finance report</CardTitle>
           <form onSubmit={load} className="flex flex-wrap items-end gap-2">
-            <div><Label>Session</Label><Input value={session} onChange={(e) => setSession(e.target.value)} className="w-32" placeholder="2025/2026" /></div>
+            <div><Label>Session</Label><Input value={session} onChange={(e) => setSession(e.target.value)} className="w-32" placeholder="2026/2027" /></div>
             <div><Label>Term</Label>
               <Select value={term} onValueChange={(v: any) => setTerm(v)}>
                 <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>

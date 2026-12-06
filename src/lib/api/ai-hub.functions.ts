@@ -19,7 +19,7 @@ const LessonPlanSchema = z.object({
 const StudentReportSchema = z.object({
   school_id: z.string().uuid(),
   student_id: z.string().uuid(),
-  session: z.string().default("2025/2026"),
+  session: z.string().default("2026/2027"),
   term: z.string().default("third"),
 });
 

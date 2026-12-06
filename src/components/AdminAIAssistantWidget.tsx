@@ -24,6 +24,7 @@ import {
   Award,
 } from "lucide-react";
 import { toast } from "sonner";
+import { CURRENT_ACADEMIC_SESSION } from "@/lib/academic-session";
 
 interface Props {
   schoolId?: string | null;
@@ -43,7 +44,7 @@ export function AdminAIAssistantWidget({ schoolId }: Props) {
 
   // Student Report Generator state
   const [reportStudent, setReportStudent] = useState("");
-  const [reportSession, setReportSession] = useState("2025/2026");
+  const [reportSession, setReportSession] = useState(CURRENT_ACADEMIC_SESSION);
   const [reportTerm, setReportTerm] = useState("third");
   const [generatingReport, setGeneratingReport] = useState(false);
   const [reportResult, setReportResult] = useState<any>(null);

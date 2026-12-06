@@ -12,6 +12,7 @@
 
 - [x] Add confirmed bulk report-card deletion; Demo School UI deletion verified with unchanged saved scores, original reports restored, and phone confirmation checked.
 - [x] Check repeated root-page and mobile-hook diagnostics: current build passes, React is imported, and the quoted instruction is absent from source.
+- [ ] Add admin/Super Admin completed-class publication alerts and move current-session defaults to 2026/2027 without rewriting historical results.
 
 - [x] Super Admin review of Result Entry + Report Cards: read-only check of real school, fix issues, test saving/publishing in Demo School only
 - [x] Sweep score consistency through review, publishing, reports, printing, family access, analytics and weekly summaries; preserve settled records and permissions. See score-consistency-audit.md for code findings and verification limits.

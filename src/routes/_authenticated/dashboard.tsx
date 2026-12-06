@@ -31,6 +31,7 @@ import { MissingPassportAlert } from "@/components/MissingPassportAlert";
 import { MissingTermRecordsAlert } from "@/components/MissingTermRecordsAlert";
 import { VisionDashboard, CorelyticsDashboard } from "@/components/StyledDashboards";
 import { DepartmentHub } from "@/components/DepartmentHub";
+import { ResultPublicationAlert } from "@/components/ResultPublicationAlert";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — Alegacy" }, { name: "description", content: "Dashboard for authorized school accounts and families in Alegacy." }, { property: "og:title", content: "Dashboard — Alegacy" }, { property: "og:description", content: "Dashboard for authorized school accounts and families in Alegacy." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -184,6 +185,7 @@ function Dashboard() {
       </div>}
       {roles.includes("teacher") && <MissingPassportAlert />}
       {roles.includes("teacher") && <MissingTermRecordsAlert />}
+      {(role === "school_admin" || role === "super_admin") && schoolId && <ResultPublicationAlert schoolId={schoolId} />}
       {dashStyle === "departments" && isStaff ? (
         <DepartmentHub />
       ) : dashStyle !== "classic" && dashStyle !== "departments" && isStaff ? (

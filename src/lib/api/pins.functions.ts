@@ -22,7 +22,7 @@ IN_MEMORY_PINS.set(DEMO_SCHOOL_ID, [
     school_id: DEMO_SCHOOL_ID,
     serial_no: "EDU-2026-DEMO-0001",
     pin: "8821-4902-1134",
-    session: "2025/2026",
+    session: "2026/2027",
     term: "all",
     student_id: DEMO_STUDENT_ID,
     student_name: "Zainab Bello",
@@ -38,7 +38,7 @@ IN_MEMORY_PINS.set(DEMO_SCHOOL_ID, [
     school_id: DEMO_SCHOOL_ID,
     serial_no: "EDU-2026-DEMO-0002",
     pin: "5512-9043-8871",
-    session: "2025/2026",
+    session: "2026/2027",
     term: "all",
     max_uses: 5,
     times_used: 0,
@@ -247,7 +247,7 @@ export const verifyAndUnlockReportCardFn = createServerFn({ method: "POST" })
       } catch {
         // Fallback to demo
         schoolId = DEMO_SCHOOL_ID;
-        reportCardSession = "2025/2026";
+        reportCardSession = "2026/2027";
       }
     }
 

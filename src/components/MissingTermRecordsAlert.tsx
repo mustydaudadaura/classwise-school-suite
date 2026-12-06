@@ -4,6 +4,7 @@ import { ClipboardList } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
+import { CURRENT_ACADEMIC_SESSION } from "@/lib/academic-session";
 
 const TERM_ORDER = { first: 1, second: 2, third: 3 } as const;
 
@@ -20,7 +21,7 @@ export function MissingTermRecordsAlert() {
       if (!ids.length) return null;
       // Current term = the latest session/term the school has started recording, else the default.
       const { data: latest } = await supabase.from("student_term_records").select("session, term").eq("school_id", schoolId).order("session", { ascending: false }).limit(200);
-      const cur = (latest ?? []).sort((a, b) => b.session.localeCompare(a.session) || TERM_ORDER[b.term] - TERM_ORDER[a.term])[0] ?? { session: "2025/2026", term: "first" as const };
+      const cur = (latest ?? []).sort((a, b) => b.session.localeCompare(a.session) || TERM_ORDER[b.term] - TERM_ORDER[a.term])[0] ?? { session: CURRENT_ACADEMIC_SESSION, term: "first" as const };
       const [st, rec] = await Promise.all([
         supabase.from("students").select("id").eq("school_id", schoolId).eq("active", true).in("class_id", ids),
         supabase.from("student_term_records").select("student_id, days_present").in("class_id", ids).eq("session", cur.session).eq("term", cur.term),

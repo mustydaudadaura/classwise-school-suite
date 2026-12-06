@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { REPORT_COLOURS, REPORT_PARTS, resolveReportTemplate, REPORT_LAYOUTS, REPORT_LANGUAGES, type ReportTemplate, type ReportPart, type ReportLayoutId } from '@/lib/report-template';
 import { ReportCardView } from '@/components/ReportCardView';
 import { REPORT_FONTS, REPORT_FONTS_HREF, TEXT_PARTS, SIZE_LIMITS, resolveTypography, fontCss, type TextPart, type TextStyle, type ReportTypography } from '@/lib/report-typography';
+import { CURRENT_ACADEMIC_SESSION } from '@/lib/academic-session';
 
 export function ReportTemplateSettings({ school, previewOnly = false }: { previewOnly?: boolean; school: { id: string; name: string; report_template: unknown; logo_url?: string | null; stamp_url?: string | null; principal_signature_url?: string | null; motto?: string | null; address?: string | null; phone?: string | null; email?: string | null; principal_name?: string | null; [key: string]: unknown } }) {
   const qc = useQueryClient();
@@ -132,7 +133,7 @@ export function ReportTemplateSettings({ school, previewOnly = false }: { previe
               arm: resolved.report_language === 'ar' ? 'أ' : 'Gold',
               section,
             },
-            session: typeof school.current_session === 'string' ? school.current_session : '2025/2026',
+            session: typeof school.current_session === 'string' ? school.current_session : CURRENT_ACADEMIC_SESSION,
             term: typeof school.current_term === 'string' ? school.current_term : 'first',
             position: 2,
             class_size: 32,

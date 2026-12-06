@@ -19,6 +19,11 @@ import { classDisplayName } from "@/lib/class-label";
 import { ReportGeneratePanel } from "@/components/ReportGeneratePanel";
 
 export const Route = createFileRoute("/_authenticated/report-cards")({
+  validateSearch: (search: Record<string, unknown>): { class?: string; session?: string; term?: "first" | "second" | "third" } => ({
+    ...(typeof search.class === "string" ? { class: search.class } : {}),
+    ...(typeof search.session === "string" ? { session: search.session } : {}),
+    ...(search.term === "first" || search.term === "second" || search.term === "third" ? { term: search.term } : {}),
+  }),
   head: () => ({
     meta: [
       { title: "Report Cards — EduERP Nigeria" },
@@ -33,6 +38,7 @@ export const Route = createFileRoute("/_authenticated/report-cards")({
 });
 
 function ReportCardsListPage() {
+  const search = Route.useSearch();
   const { roles, loading, schoolId } = useAuth();
   const isStaff = hasRole(roles, "super_admin", "school_admin", "teacher");
   const isAdmin = hasRole(roles, "super_admin", "school_admin");
@@ -97,6 +103,7 @@ function ReportCardsListPage() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["report-cards-list"] }),
         queryClient.invalidateQueries({ queryKey: ["report-distribution"] }),
+        queryClient.invalidateQueries({ queryKey: ["result-publication"] }),
       ]);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Report cards could not be deleted.");
@@ -159,7 +166,7 @@ function ReportCardsListPage() {
         </div>
       </div>
 
-      {isAdmin && schoolId && <ReportGeneratePanel schoolId={schoolId} />}
+      {isAdmin && schoolId && <ReportGeneratePanel schoolId={schoolId} initialClassId={search.class ?? ""} initialSession={search.session ?? ""} initialTerm={search.term ?? "first"} />}
 
       {/* Filter and Search Bar */}
       <Card>

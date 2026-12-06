@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { CURRENT_ACADEMIC_SESSION } from "@/lib/academic-session";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -73,7 +74,7 @@ interface GradeAnalytics {
 export function StudentPerformanceAnalytics({
   schoolId,
   className = "",
-  defaultSession = "2025/2026",
+  defaultSession = CURRENT_ACADEMIC_SESSION,
   defaultTerm = "first",
 }: StudentPerformanceAnalyticsProps) {
   const [selectedSession, setSelectedSession] = useState<string>(defaultSession);
@@ -459,7 +460,7 @@ export function StudentPerformanceAnalytics({
                 <SelectValue placeholder="Session" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="2025/2026">2025/2026</SelectItem>
+                <SelectItem value={CURRENT_ACADEMIC_SESSION}>{CURRENT_ACADEMIC_SESSION}</SelectItem>
                 <SelectItem value="2024/2025">2024/2025</SelectItem>
               </SelectContent>
             </Select>

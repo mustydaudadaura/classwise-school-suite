@@ -37,7 +37,7 @@ export function PinBatchManager({
   schoolId,
   schoolName = "Result Arena Academy",
   logoUrl,
-  currentSession = "2025/2026",
+  currentSession = "2026/2027",
 }: PinBatchManagerProps) {
   const qc = useQueryClient();
   const [activeTab, setActiveTab] = useState<"inventory" | "generate" | "print">("inventory");
@@ -243,7 +243,7 @@ export function PinBatchManager({
                 <Input
                   value={session}
                   onChange={(e) => setSession(e.target.value)}
-                  placeholder="e.g. 2025/2026"
+                  placeholder="e.g. 2026/2027"
                   className="font-mono"
                 />
               </div>

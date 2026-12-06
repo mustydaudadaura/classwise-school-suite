@@ -14,6 +14,7 @@ import { BulkRegistryDelete } from "@/components/BulkRegistryDelete";
 import { RegistryActions } from "@/components/RegistryActions";
 import { schoolRegistrationSchema } from "@/lib/school-registration";
 import { selectSchool } from "@/lib/school-access";
+import { CURRENT_ACADEMIC_SESSION } from "@/lib/academic-session";
 
 // Build a school code like "HGA-001" from the school name.
 // Uses up to 3 initials + 3-digit random suffix, checks uniqueness in DB.
@@ -77,7 +78,7 @@ function SchoolsPage() {
   const [open, setOpen] = useState(false);
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<School | null>(null);
-  const [form, setForm] = useState({ name: "", code: "", address: "", phone: "", email: "", motto: "", current_session: "2025/2026" });
+  const [form, setForm] = useState({ name: "", code: "", address: "", phone: "", email: "", motto: "", current_session: CURRENT_ACADEMIC_SESSION });
 
   const { data: schools, isLoading, error: schoolsError } = useQuery({
     queryKey: ["schools"],
@@ -107,7 +108,7 @@ function SchoolsPage() {
       await Promise.all([qc.invalidateQueries({ queryKey: ["schools"] }), qc.invalidateQueries({ queryKey: ["layout-schools"] })]);
       toast.success(`School created · code ${saved.code}`);
       setOpen(false);
-      setForm({ name: "", code: "", address: "", phone: "", email: "", motto: "", current_session: "2025/2026" });
+      setForm({ name: "", code: "", address: "", phone: "", email: "", motto: "", current_session: CURRENT_ACADEMIC_SESSION });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "School registration failed.");
     } finally {

@@ -38,7 +38,7 @@ export function ScratchCardModal({
   studentName = "Candidate",
   studentAdmissionNo = "Student",
   reportCardId,
-  session = "2025/2026",
+  session = "2026/2027",
   term = "First",
   schoolId,
   onSuccess,

@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { classDisplayName } from "@/lib/class-label";
 import { resolveReportTemplate } from "@/lib/report-template";
+import { CURRENT_ACADEMIC_SESSION } from "@/lib/academic-session";
 
 export const Route = createFileRoute("/_authenticated/term-records")({
   head: () => ({
@@ -39,7 +40,7 @@ function TermRecordsPage() {
   const isAdmin = hasRole(roles, "super_admin", "school_admin");
   const qc = useQueryClient();
   const [classId, setClassId] = useState("");
-  const [session, setSession] = useState("2025/2026");
+  const [session, setSession] = useState(CURRENT_ACADEMIC_SESSION);
   const [term, setTerm] = useState<"first" | "second" | "third">("first");
   const [rows, setRows] = useState<Record<string, Row>>({});
   const [open, setOpen] = useState<string | null>(null);
@@ -48,9 +49,14 @@ function TermRecordsPage() {
   const { data: school } = useQuery({
     queryKey: ["term-school", schoolId],
     enabled: !!schoolId,
-    queryFn: async () => (await supabase.from("schools").select("id, report_template").eq("id", schoolId!).maybeSingle()).data,
+    queryFn: async () => (await supabase.from("schools").select("id, report_template, current_session, current_term").eq("id", schoolId!).maybeSingle()).data,
   });
   const daysOpened = resolveReportTemplate(school?.report_template).days_opened;
+  useEffect(() => {
+    if (!school) return;
+    setSession(school.current_session || CURRENT_ACADEMIC_SESSION);
+    if (school.current_term === "first" || school.current_term === "second" || school.current_term === "third") setTerm(school.current_term);
+  }, [school?.id, school?.current_session, school?.current_term]);
 
   const { data: classes = [] } = useQuery({
     queryKey: ["term-classes", schoolId, user?.id, isAdmin],

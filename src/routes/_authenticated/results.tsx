@@ -18,6 +18,7 @@ import { publishReportCards } from "@/lib/api/results.functions";
 import { scoreEntryClasses, scoreEntrySubjects, isClassFormMaster } from "@/lib/form-master";
 import { buildClassSubmissionSummary } from "@/lib/hierarchical-rbac";
 import { GeneralSubjectEntry } from "@/components/GeneralSubjectEntry";
+import { CURRENT_ACADEMIC_SESSION } from "@/lib/academic-session";
 import { classAssessmentOptions, refreshScoreViews } from '@/lib/assessment-query';
 import { classSubjects } from '@/lib/broadsheet';
 import { checkScoreLimit, findMissingScores } from '@/lib/score-limits';
@@ -44,7 +45,7 @@ function ResultsPage() {
   const isAdminOrSuper = hasRole(roles, "super_admin", "school_admin");
 
   const [filters, setFilters] = useState({
-    class_id: "", subject_id: "", session: "2025/2026", term: "first" as "first"|"second"|"third",
+    class_id: "", subject_id: "", session: CURRENT_ACADEMIC_SESSION, term: "first" as "first"|"second"|"third",
   });
   const [scores, setScores] = useState<Record<string, { ca1: number; ca2: number; exam: number }>>({});
   const [entryMode, setEntryMode] = useState('individual');
@@ -75,13 +76,22 @@ function ResultsPage() {
     enabled: !!schoolId,
     queryFn: async () => {
       if (!schoolId) return null;
-      const { data } = await supabase.from("schools").select("id, name, report_template").eq("id", schoolId).maybeSingle();
+      const { data } = await supabase.from("schools").select("id, name, report_template, current_session, current_term").eq("id", schoolId).maybeSingle();
       return data;
     },
   });
 
   const academicConfig = resolveSchoolAcademicConfig(activeSchool?.report_template);
   const caRatioConfig = CA_RATIOS[academicConfig.caRatio] || CA_RATIOS["20_20_60"];
+  useEffect(() => {
+    if (!activeSchool) return;
+    const currentTerm = activeSchool.current_term;
+    setFilters((previous) => ({
+      ...previous,
+      session: activeSchool.current_session || CURRENT_ACADEMIC_SESSION,
+      term: currentTerm === "second" || currentTerm === "third" ? currentTerm : "first",
+    }));
+  }, [activeSchool?.id, activeSchool?.current_session, activeSchool?.current_term]);
 
   const { data: userAllocations } = useQuery({
     queryKey: ["res-user-allocations", schoolId, user?.id],

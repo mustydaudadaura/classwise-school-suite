@@ -64,7 +64,7 @@ export function ScholarshipManager() {
     e.preventDefault();
     if (!schoolId) return;
     const session = form.session.trim() || school?.current_session || "";
-    if (session.length < 3) return toast.error("Enter the session, e.g. 2025/2026");
+    if (session.length < 3) return toast.error("Enter the session, e.g. 2026/2027");
     setBusy(true);
     try {
       const r = await saveScholarship({ data: {
@@ -155,7 +155,7 @@ export function ScholarshipManager() {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div><Label htmlFor="sch_session">Session</Label>
-                    <Input id="sch_session" required placeholder="2025/2026" value={form.session}
+                    <Input id="sch_session" required placeholder="2026/2027" value={form.session}
                       onChange={(e) => setForm({ ...form, session: e.target.value })} /></div>
                   <div><Label htmlFor="sch_term">Term</Label>
                     <Select value={form.term} onValueChange={(v) => setForm({ ...form, term: v })}>

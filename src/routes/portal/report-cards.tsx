@@ -49,6 +49,7 @@ function Page() {
     enabled: !!token,
   });
   const allRows = data?.rows ?? [];
+  const sessionOptions = Array.from(new Set(allRows.map((row: any) => row.session).filter(Boolean))).sort().reverse() as string[];
   const rows = selectedSession === "all" ? allRows : allRows.filter((r: any) => r.session === selectedSession);
 
   return (
@@ -73,22 +74,17 @@ function Page() {
           >
             All
           </button>
-          <button
-            onClick={() => setSelectedSession("2025/2026")}
-            className={`px-2.5 py-1 rounded-md font-medium transition-all ${
-              selectedSession === "2025/2026" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            2025/2026
-          </button>
-          <button
-            onClick={() => setSelectedSession("2024/2025")}
-            className={`px-2.5 py-1 rounded-md font-medium transition-all ${
-              selectedSession === "2024/2025" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            2024/2025
-          </button>
+          {sessionOptions.map((session) => (
+            <button
+              key={session}
+              onClick={() => setSelectedSession(session)}
+              className={`px-2.5 py-1 rounded-md font-medium transition-all ${
+                selectedSession === session ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {session}
+            </button>
+          ))}
         </div>
       </div>
 

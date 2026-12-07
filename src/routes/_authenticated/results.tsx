@@ -19,6 +19,7 @@ import { scoreEntryClasses, scoreEntrySubjects, isClassFormMaster } from "@/lib/
 import { buildClassSubmissionSummary } from "@/lib/hierarchical-rbac";
 import { GeneralSubjectEntry } from "@/components/GeneralSubjectEntry";
 import { CURRENT_ACADEMIC_SESSION } from "@/lib/academic-session";
+import { fetchClassSessionStudents, isListedPupil } from "@/lib/class-session-students";
 import { classAssessmentOptions, refreshScoreViews } from '@/lib/assessment-query';
 import { classSubjects } from '@/lib/broadsheet';
 import { checkScoreLimit, findMissingScores } from '@/lib/score-limits';
@@ -206,11 +207,11 @@ function ResultsPage() {
   }, [subjects, filters.subject_id]);
 
   const { data: students, error: studentsError, isPending: studentsLoading } = useQuery({
-    queryKey: ["res-students", schoolId, filters.class_id],
+    queryKey: ["res-students", schoolId, filters.class_id, filters.session],
     enabled: Boolean(schoolId && filters.class_id),
     queryFn: async () => {
-      const { data, error } = await supabase.from("students").select("id, admission_no, first_name, last_name").eq('school_id', schoolId ?? '').eq("class_id", filters.class_id).eq("active", true).eq("pending_activation", false).order("first_name").order("last_name");
-      if (error) throw error;
+      // A session closed by promotion lists the pupils who were in the class then.
+      const data = (await fetchClassSessionStudents(supabase, filters.class_id, filters.session)).filter(isListedPupil);
       const full = (s: { first_name: string | null; last_name: string | null }) => `${s.first_name ?? ""} ${s.last_name ?? ""}`.trim();
       return [...(data ?? [])].sort((a, b) => full(a).localeCompare(full(b), undefined, { sensitivity: "base" }));
     },

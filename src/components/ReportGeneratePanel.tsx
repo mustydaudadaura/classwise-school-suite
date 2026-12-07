@@ -20,6 +20,7 @@ import { ReportTemplateSettings } from "@/components/ReportTemplateSettings";
 import { PositionRankingSettings } from "@/components/PositionRankingSettings";
 import { RANKING_METHODS, ordinal, resolveRanking } from "@/lib/position-ranking";
 import { CURRENT_ACADEMIC_SESSION } from "@/lib/academic-session";
+import { fetchClassSessionStudents } from "@/lib/class-session-students";
 
 type Term = "first" | "second" | "third";
 
@@ -79,18 +80,17 @@ export function ReportGeneratePanel({ schoolId, initialClassId, initialSession, 
     },
   });
 
-  const { data: students = [] } = useQuery({
-    queryKey: ["generate-students", classId],
-    enabled: !!classId,
-    queryFn: async () => {
-      const { data, error } = await supabase.from("students").select("id, first_name, last_name, admission_no, active, pending_activation").eq("class_id", classId);
-      if (error) throw new Error(error.message);
-      return (data ?? []).sort((a, b) => `${a.first_name} ${a.last_name}`.localeCompare(`${b.first_name} ${b.last_name}`));
-    },
-  });
-
   const sessions = useMemo(() => Array.from(new Set(periods.map((p) => p.session))), [periods]);
   const activeSession = session || school?.current_session || sessions[0] || CURRENT_ACADEMIC_SESSION;
+  const { data: students = [] } = useQuery({
+    queryKey: ["generate-students", classId, activeSession],
+    enabled: !!classId,
+    queryFn: async () => {
+      // A session closed by promotion lists the pupils who were in the class then.
+      const data = await fetchClassSessionStudents(supabase, classId, activeSession);
+      return data.sort((a, b) => `${a.first_name} ${a.last_name}`.localeCompare(`${b.first_name} ${b.last_name}`));
+    },
+  });
   const scoreCount = periods.find((p) => p.session === activeSession && p.term === term)?.n ?? 0;
 
   // Class subjects and saved scores, to list every pupil/subject that still has nothing saved.

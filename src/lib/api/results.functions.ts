@@ -1,4 +1,5 @@
 import { computePositions, resolveRanking } from "@/lib/position-ranking";
+import { fetchClassSessionStudents } from "@/lib/class-session-students";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { aggregateEnteredScores } from "@/lib/report-scores";
@@ -304,10 +305,8 @@ export const publishReportCards = createServerFn({ method: "POST" })
     const scaleType = getScaleForSection((cls as any).level || (cls as any).section || cls.name);
 
     // Fetch students in the class
-    const { data: students } = await db
-      .from("students")
-      .select("id")
-      .eq("class_id", data.class_id);
+    // A session closed by promotion uses the pupils who were in the class then.
+    const students = await fetchClassSessionStudents(db, data.class_id, data.session);
     if (!students?.length) throw new Error("No students in this class");
 
     // Fetch all assessments for this class/session/term — every saved score counts, approved or not.
@@ -501,11 +500,10 @@ export const previewClassRanking = createServerFn({ method: "POST" })
     if (clsErr || !cls) throw new Error("Class not found");
     const { data: ok } = await db.rpc("school_permission", { _user_id: userId, _school_id: cls.school_id, _permission: "results.view" });
     if (!ok) throw new Error("Not authorized for this school");
-    const [{ data: students, error: sErr }, { data: assess, error: aErr }] = await Promise.all([
-      db.from("students").select("id, first_name, last_name, admission_no").eq("class_id", data.class_id),
+    const [students, { data: assess, error: aErr }] = await Promise.all([
+      fetchClassSessionStudents(db, data.class_id, data.session),
       db.from("assessments").select("student_id, total, ca1, ca2, exam, status").eq("class_id", data.class_id).eq("session", data.session).eq("term", data.term),
     ]);
-    if (sErr) throw new Error(sErr.message);
     if (aErr) throw new Error(aErr.message);
     const agg = aggregateEnteredScores((students ?? []).map((s) => s.id), (assess ?? []) as any);
     const nameMap = new Map((students ?? []).map((s) => [s.id, s]));

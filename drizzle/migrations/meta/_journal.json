@@ -281,6 +281,13 @@
       "when": 1796585246952,
       "tag": "0039_set_current_academic_session_2026_2027",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796620110496,
+      "tag": "0040_sessions_and_promotion",
+      "breakpoints": true
     }
   ]
 }

@@ -13,6 +13,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { classDisplayName } from "@/lib/class-label";
 import { resolveReportTemplate } from "@/lib/report-template";
 import { CURRENT_ACADEMIC_SESSION } from "@/lib/academic-session";
+import { fetchClassSessionStudents, isListedPupil } from "@/lib/class-session-students";
 
 export const Route = createFileRoute("/_authenticated/term-records")({
   head: () => ({
@@ -76,12 +77,12 @@ function TermRecordsPage() {
     enabled: !!classId,
     queryFn: async () => {
       const [st, rec] = await Promise.all([
-        supabase.from("students").select("id, first_name, last_name, admission_no").eq("class_id", classId).eq("active", true).order("first_name"),
+        fetchClassSessionStudents(supabase, classId, session),
         supabase.from("student_term_records").select("student_id, days_present, psychomotor, affective").eq("class_id", classId).eq("session", session).eq("term", term),
       ]);
-      if (st.error) throw st.error;
       if (rec.error) throw rec.error;
-      return { students: st.data ?? [], records: rec.data ?? [] };
+      const students = st.filter(isListedPupil).sort((a, b) => a.first_name.localeCompare(b.first_name, undefined, { sensitivity: "base" }));
+      return { students, records: rec.data ?? [] };
     },
   });
   useEffect(() => {

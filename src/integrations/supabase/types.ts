@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      academic_sessions: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          school_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          school_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          school_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academic_sessions_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       admissions: {
         Row: {
           application_no: string
@@ -590,10 +623,13 @@ export type Database = {
           arm: string | null
           campus_id: string | null
           created_at: string
+          demote_to_class_id: string | null
           id: string
+          is_final_class: boolean
           level: string | null
           name: string
           pending_activation: boolean
+          promote_to_class_id: string | null
           rejected_at: string | null
           rejection_reason: string | null
           reviewed_by: string | null
@@ -608,10 +644,13 @@ export type Database = {
           arm?: string | null
           campus_id?: string | null
           created_at?: string
+          demote_to_class_id?: string | null
           id?: string
+          is_final_class?: boolean
           level?: string | null
           name: string
           pending_activation?: boolean
+          promote_to_class_id?: string | null
           rejected_at?: string | null
           rejection_reason?: string | null
           reviewed_by?: string | null
@@ -625,10 +664,13 @@ export type Database = {
           arm?: string | null
           campus_id?: string | null
           created_at?: string
+          demote_to_class_id?: string | null
           id?: string
+          is_final_class?: boolean
           level?: string | null
           name?: string
           pending_activation?: boolean
+          promote_to_class_id?: string | null
           rejected_at?: string | null
           rejection_reason?: string | null
           reviewed_by?: string | null
@@ -643,6 +685,20 @@ export type Database = {
             columns: ["campus_id"]
             isOneToOne: false
             referencedRelation: "campuses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "classes_demote_to_class_id_fkey"
+            columns: ["demote_to_class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "classes_promote_to_class_id_fkey"
+            columns: ["promote_to_class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
             referencedColumns: ["id"]
           },
           {
@@ -3967,6 +4023,18 @@ export type Database = {
         Args: { _record_id: string; _subject_id: string; _user_id: string }
         Returns: boolean
       }
+      class_session_students: {
+        Args: { _class_id: string; _session: string }
+        Returns: {
+          active: boolean
+          admission_no: string
+          first_name: string
+          historical: boolean
+          id: string
+          last_name: string
+          pending_activation: boolean
+        }[]
+      }
       delete_generated_report_cards: {
         Args: {
           _confirmation: string
@@ -4051,6 +4119,19 @@ export type Database = {
         Args: { _class_id: string; _user_id: string }
         Returns: boolean
       }
+      promote_students: {
+        Args: { _from_session: string; _moves: Json; _school_id: string }
+        Returns: Json
+      }
+      promotion_averages: {
+        Args: { _school_id: string; _session: string }
+        Returns: {
+          average: number
+          student_id: string
+          subjects: number
+          terms: number
+        }[]
+      }
       redeem_scratch_card: {
         Args: {
           _parent_id: string
@@ -4093,6 +4174,14 @@ export type Database = {
       school_permission: {
         Args: { _permission: string; _school_id: string; _user_id: string }
         Returns: boolean
+      }
+      set_working_session: {
+        Args: {
+          _school_id: string
+          _session: string
+          _term: Database["public"]["Enums"]["term_name"]
+        }
+        Returns: Json
       }
       storage_school_folder: { Args: { _name: string }; Returns: string }
       student_school_id: { Args: { _student_id: string }; Returns: string }

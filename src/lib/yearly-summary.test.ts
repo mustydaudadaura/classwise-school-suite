@@ -25,3 +25,11 @@ test('custom ranges decide yearly positions when the school uses them', () => {
   const pos = Object.fromEntries(rows.map(x => [x.student_id, x.position]));
   assert.deepEqual(pos, { a: 1, b: 1, c: 2, d: null });
 });
+
+test('highest-average five-point bands also decide yearly positions without changing averages', () => {
+  const rows = yearlySummary([r('a', 'first', 88), r('b', 'first', 83), r('c', 'first', 78),
+    { ...r('unscored', 'first', 0), average: null }], { method: 'highest_bands', ranges: [] });
+  assert.deepEqual(rows.map(x => [x.student_id, x.average, x.position]), [
+    ['a', 88, 1], ['b', 83, 2], ['c', 78, 3], ['unscored', 0, null],
+  ]);
+});

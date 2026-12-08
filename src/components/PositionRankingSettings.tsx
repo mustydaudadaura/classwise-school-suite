@@ -12,7 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
-  RANKING_METHODS, DEFAULT_RANGES, computePositions, ordinal, resolveRanking, validateRanges,
+  RANKING_METHODS, DEFAULT_RANGES, computePositions, highestAverageBands, ordinal, resolveRanking, validateRanges,
   type RankRange, type RankingMethod,
 } from "@/lib/position-ranking";
 
@@ -40,7 +40,7 @@ export function PositionRankingSettings({ school }: { school: School }) {
   });
 
   const previewQuery = useQuery({
-    queryKey: ["ranking-preview", classId, session, term],
+    queryKey: ["ranking-preview", school.id, classId, session, term],
     queryFn: () => preview({ data: { class_id: classId, session, term } }),
     enabled: false,
   });
@@ -54,6 +54,8 @@ export function PositionRankingSettings({ school }: { school: School }) {
       .map((r) => ({ ...r, position: pos.get(r.student_id) ?? null }))
       .sort((a, b) => (a.position ?? 9999) - (b.position ?? 9999) || b.average - a.average);
   }, [previewQuery.data, method, ranges, errors.length]);
+
+  const automaticBands = useMemo(() => highestAverageBands(previewQuery.data?.rows ?? []), [previewQuery.data]);
 
   const setRange = (i: number, key: keyof RankRange, value: string) =>
     setRanges((rs) => rs.map((r, j) => (j === i ? { ...r, [key]: value === "" ? NaN : Number(value) } : r)));
@@ -85,11 +87,12 @@ export function PositionRankingSettings({ school }: { school: School }) {
       <Card>
         <CardHeader><CardTitle className="text-base">How positions are decided</CardTitle></CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             {RANKING_METHODS.map((m) => (
               <button
                 key={m.id}
                 type="button"
+                aria-pressed={method === m.id}
                 onClick={() => setMethod(m.id)}
                 className={`rounded-lg border p-3 text-left transition ${method === m.id ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-muted/50"}`}
               >
@@ -98,6 +101,15 @@ export function PositionRankingSettings({ school }: { school: School }) {
               </button>
             ))}
           </div>
+
+          {method === "highest_bands" && (
+            <p className="rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm">
+              No fixed 95–100 requirement: the highest saved average always gets 1st.
+              With a highest average of 88, above 83 through 88 is 1st; above 78 through 83 is 2nd;
+              above 73 through 78 is 3rd. Equal averages share a position. Every pupil with saved scores gets a position.
+              Each class, session and term gets its own ranges. Preview them below before generating reports.
+            </p>
+          )}
 
           {method === "ranges" && (
             <div className="space-y-3">
@@ -153,8 +165,20 @@ export function PositionRankingSettings({ school }: { school: School }) {
               {method === "ranges" && errors.length > 0 ? (
                 <p className="text-sm text-destructive">Fix the ranges above to see the preview.</p>
               ) : previewRows.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No students in this class.</p>
+                <p className="text-sm text-muted-foreground">No saved scores for this class, session and term. Enter and save scores before previewing positions.</p>
               ) : (
+                <div className="space-y-4">
+                  {method === "highest_bands" && (
+                    <div className="rounded-lg border bg-muted/30 p-3">
+                      <h3 className="font-semibold">Five-point ranges for this class</h3>
+                      <p className="text-sm text-muted-foreground">Highest saved average: {automaticBands[0]?.max.toFixed(2)}. Ranges continue to the lowest saved average.</p>
+                      <div className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
+                        {automaticBands.map((band) => (
+                          <p key={band.position}><strong>{ordinal(band.position)}:</strong> above {band.min.toFixed(2)} through {band.max.toFixed(2)}</p>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 <div className="overflow-x-auto">
                   <Table>
                     <TableHeader><TableRow><TableHead>Position</TableHead><TableHead>Student</TableHead><TableHead className="text-right">Total</TableHead><TableHead className="text-right">Average</TableHead></TableRow></TableHeader>
@@ -169,6 +193,7 @@ export function PositionRankingSettings({ school }: { school: School }) {
                       ))}
                     </TableBody>
                   </Table>
+                </div>
                 </div>
               )}
               <p className="text-xs text-muted-foreground">This preview uses the method shown above, even before you save it.</p>

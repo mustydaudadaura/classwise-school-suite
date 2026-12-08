@@ -14,7 +14,7 @@
  * 95 belongs to 95–100 — a score can never belong to two positions.
  * Averages below the lowest range get no position.
  */
-export type RankingMethod = "total" | "average" | "ranges";
+export type RankingMethod = "total" | "average" | "ranges" | "highest_bands";
 export type RankRange = { min: number; max: number; position: number };
 export type RankInput = { student_id: string; total_score: number; average: number };
 
@@ -22,6 +22,7 @@ export const RANKING_METHODS: { id: RankingMethod; label: string; help: string }
   { id: "total", label: "Rank by total score (original)", help: "Highest total score is 1st; every student gets a different position." },
   { id: "average", label: "Rank by average", help: "Highest average is 1st. Equal averages share a position (1, 2, 2, 4)." },
   { id: "ranges", label: "Custom average ranges", help: "You decide which average range gets each position." },
+  { id: "highest_bands", label: "Highest average · 5-point ranges", help: "Start 1st at the class's highest saved average, then give positions in five-point bands down to the lowest average." },
 ];
 
 export const DEFAULT_RANGES: RankRange[] = [
@@ -34,7 +35,7 @@ export const DEFAULT_RANGES: RankRange[] = [
 
 export function resolveRanking(template: unknown): { method: RankingMethod; ranges: RankRange[] } {
   const src = template && typeof template === "object" ? (template as Record<string, unknown>) : {};
-  const method = (["total", "average", "ranges"] as const).includes(src.ranking_method as RankingMethod)
+  const method = (["total", "average", "ranges", "highest_bands"] as const).includes(src.ranking_method as RankingMethod)
     ? (src.ranking_method as RankingMethod)
     : "total";
   const ranges = Array.isArray(src.ranking_ranges)
@@ -81,8 +82,30 @@ export function positionForAverage(average: number, ranges: RankRange[]): number
   return null;
 }
 
+/** Above each lower boundary through the upper boundary; an exact five-point drop starts the next position. */
+export function highestAverageBands(rows: RankInput[]): RankRange[] {
+  const valid = rows.filter((r) => Number.isFinite(r.average));
+  if (!valid.length) return [];
+  const highest = Math.max(...valid.map((r) => r.average));
+  const lowest = Math.min(...valid.map((r) => r.average));
+  const last = Math.floor((Math.round(highest * 100) - Math.round(lowest * 100)) / 500) + 1;
+  return Array.from({ length: last }, (_, i) => ({
+    min: +(highest - (i + 1) * 5).toFixed(2),
+    max: +(highest - i * 5).toFixed(2),
+    position: i + 1,
+  }));
+}
+
 export function computePositions(rows: RankInput[], method: RankingMethod, ranges: RankRange[] = []): Map<string, number | null> {
   const out = new Map<string, number | null>();
+  if (method === "highest_bands") {
+    const valid = rows.filter((r) => Number.isFinite(r.average));
+    if (!valid.length) return out;
+    const highest = Math.max(...valid.map((r) => Math.round(r.average * 100)));
+    rows.forEach((r) => out.set(r.student_id, Number.isFinite(r.average)
+      ? Math.floor((highest - Math.round(r.average * 100)) / 500) + 1 : null));
+    return out;
+  }
   if (method === "total") {
     [...rows].sort((a, b) => b.total_score - a.total_score).forEach((r, i) => out.set(r.student_id, i + 1));
     return out;

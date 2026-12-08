@@ -500,17 +500,23 @@ export const previewClassRanking = createServerFn({ method: "POST" })
     if (clsErr || !cls) throw new Error("Class not found");
     const { data: ok } = await db.rpc("school_permission", { _user_id: userId, _school_id: cls.school_id, _permission: "results.view" });
     if (!ok) throw new Error("Not authorized for this school");
-    const [students, { data: assess, error: aErr }] = await Promise.all([
-      fetchClassSessionStudents(db, data.class_id, data.session),
-      db.from("assessments").select("student_id, total, ca1, ca2, exam, status").eq("class_id", data.class_id).eq("session", data.session).eq("term", data.term),
-    ]);
-    if (aErr) throw new Error(aErr.message);
+    const students = await fetchClassSessionStudents(db, data.class_id, data.session);
+    const assess = [];
+    // The preview must use all saved scores, just like report generation, not the first API page.
+    for (let from = 0; ; from += 1000) {
+      const { data: page, error } = await db.from("assessments").select("student_id, total, ca1, ca2, exam, status")
+        .eq("school_id", cls.school_id).eq("class_id", data.class_id).eq("session", data.session).eq("term", data.term)
+        .order("id").range(from, from + 999);
+      if (error) throw new Error(error.message);
+      assess.push(...(page ?? []));
+      if (!page || page.length < 1000) break;
+    }
     const agg = aggregateEnteredScores((students ?? []).map((s) => s.id), (assess ?? []) as any);
     const nameMap = new Map((students ?? []).map((s) => [s.id, s]));
     return {
       class_name: [cls.name, cls.arm].filter(Boolean).join(" "),
       pending: 0,
-      rows: Array.from(agg.entries()).map(([student_id, v]) => {
+      rows: Array.from(agg.entries()).filter(([, v]) => v.count > 0).map(([student_id, v]) => {
         const s = nameMap.get(student_id);
         return {
           student_id,

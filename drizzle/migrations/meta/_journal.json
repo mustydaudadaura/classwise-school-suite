@@ -288,6 +288,13 @@
       "when": 1796620110496,
       "tag": "0040_sessions_and_promotion",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796719212376,
+      "tag": "0041_allow_highest_average_bands",
+      "breakpoints": true
     }
   ]
 }
